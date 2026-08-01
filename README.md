@@ -1,6 +1,6 @@
 # Personal Finance
 
-Personal Finance is a shared household finance application for keeping our family's finances—my girlfriend's and mine—organized and understandable in one place.
+Personal Finance is a shared household finance application for keeping our family's finances organized and understandable in one place.
 
 The project is intended to provide a clear overview of our financial situation and help us make informed decisions together. It is currently in its initial development stage.
 
@@ -19,4 +19,4 @@ src/
 └── frontend/   User-facing application
 ```
 
-The `backend` and `frontend` folders will each contain their own README with technical details about their architecture, setup, development workflow, and testing.
+The [`backend`](src/backend/README.md) README defines the backend architecture and technical direction. The `frontend` folder will contain its own README when its architecture and development workflow are established.

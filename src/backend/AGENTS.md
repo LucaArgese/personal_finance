@@ -1,25 +1,92 @@
-# Backend Guardrails
+# Backend Agent Contract
 
-These rules apply to the `src/backend` directory tree in addition to the repository-wide instructions in the root `AGENTS.md`.
-
-## Naming and documentation
-
-- Start private method names with a lowercase letter.
-- Give every interface an XML `<summary>` describing its purpose and contract.
-- Give every private method with crucial or complex logic an XML `<summary>` describing its intent and important behavior, not its implementation.
-- Add useful IDE-navigable XML references: `<see cref="..."/>`, `<seealso cref="..."/>`, `<paramref name="..."/>`, `<typeparamref name="..."/>`, `<c>`, and `<see href="...">...</see>`. Add `<remarks>`, `<param>`, `<typeparam>`, `<returns>`, `<exception>`, or `<value>` only when they clarify constraints, assumptions, side effects, or outcomes.
+Applies to `src/backend/**` in addition to the root `AGENTS.md`. This file is the detailed technical architecture contract. The adjacent `README.md` contains the high-level architecture and business concepts; keep both synchronized when their respective content changes.
 
 ## Architecture
 
-- `README.md` is the backend architecture contract. Read and follow it before changing backend code, projects, dependencies, relationships, folders, or namespaces.
-- Put each backend source file in the documented project and folder that owns its responsibility. Do not create alternate or empty convention folders.
-- Define one reusable top-level type per file and name the file after it. A type used by only one class may be nested in that class; give a reused type its own correctly placed file.
-- Preserve documented references and layer boundaries. Keep business behavior out of hosts, persistence code, helpers, mappers, extensions, options, and provider-specific infrastructure.
-- Projects providing injectable services or options must expose registration through their documented `DI` structure; hosts remain composition roots.
-- Architectural changes require explicit user approval and matching updates to the backend `README.md` and any affected higher-level README.
+- Implement a modular monolith with Clean Architecture dependency direction.
+- Run two composition roots: `PersonalFinance.Api` for synchronous HTTP and `PersonalFinance.Engine` for Hangfire execution. They share application/domain code but are independently runnable and scalable.
+- Keep the relational database as the source of truth. Hangfire storage schedules and tracks execution; it is not business storage.
+- Organize core code by capability: `Households`, `Spending`, `Investments`, `Mortgages`, and `Imports`.
+- Communicate across modules through explicit application contracts. Never query another module's tables or persistence implementation directly.
+- Do not introduce microservices, full CQRS, event sourcing, a message broker, per-module databases, or per-module assemblies without an evidenced requirement, explicit approval, and documentation updates.
+
+## Structure and ownership
+
+Create projects/folders only when they own implemented behavior; do not add empty convention scaffolding.
+
+```text
+src/backend/
+|- PersonalFinance.Api/             HTTP host and composition root
+|- PersonalFinance.Engine/          Hangfire worker host and composition root
+|- PersonalFinance.Domain/          Framework-free financial model and rules
+|- PersonalFinance.Application/     Use cases, orchestration, and ports
+|- PersonalFinance.Infrastructure/  EF Core, Hangfire, files, and provider adapters
+`- tests/                            Tests mirroring production responsibilities
+```
+
+- `Api`: endpoints/controllers, HTTP contracts, authentication/authorization boundaries, middleware, validation at the transport boundary, and DI composition. No business rules, persistence logic, or Hangfire server.
+- `Engine`: Hangfire server, queue/schedule configuration, and thin job adapters. Jobs load durable state by stable ID and invoke application use cases; they do not implement business rules.
+- `Domain`: entities, value objects, invariants, domain services, and financial calculations. No host, persistence, serialization, network, Hangfire, or EF Core dependencies.
+- `Application`: use cases, commands/queries where useful, workflow orchestration, and infrastructure contracts/ports. May depend only on `Domain`; no concrete infrastructure or host dependencies.
+- `Infrastructure`: implements application/domain ports for EF Core persistence, migrations, Hangfire submission, file storage, and external-provider integration. Provider-specific parsing/mapping stays here; normalized validation and meaning stay in application/domain code.
+- `tests`: domain unit, application, provider-backed persistence integration, Engine/outbox, API integration, and critical end-to-end tests. Mirror the behavior and ownership of production code.
+
+Allowed project edges:
+
+```text
+Api -----------\
+                +--> Application --> Domain
+Engine --------/
+Infrastructure -----> Application --> Domain
+
+Api ---------> Infrastructure   # composition only
+Engine ------> Infrastructure   # composition only
+```
+
+Hosts resolve infrastructure only during composition. Keep behavior out of controllers, endpoints, jobs, EF mappings, repositories, mappers, DI extensions, options, and provider adapters.
+
+Within core projects, use capability-first folders/namespaces. A module owns its model, use cases, mappings, and import normalization rules. Add shared abstractions only for genuinely shared semantics; never create a generic `Common`, `Helpers`, or `Utils` dumping ground.
+
+## API and asynchronous work
+
+- Execute short commands and queries synchronously.
+- For long work, persist a processing resource, record an outbox entry in the same transaction, return `202 Accepted` with a status URI, and let the Engine process it.
+- Use a transactional outbox for job submission that must not be lost. Dispatch may repeat; both dispatcher and target use case must be idempotent.
+- Pass only stable IDs and small immutable values as Hangfire arguments. Never pass entities, file contents, secrets, tokens, or large graphs.
+- Use queues such as `imports`, `synchronization`, `calculations`, and `maintenance` for workload isolation; never depend on queue ordering for correctness.
+- Store user-visible progress/errors in application processing records, not only in Hangfire state.
+- Protect or disable the Hangfire dashboard outside development.
+
+## Persistence and imports
+
+- Use EF Core with the selected relational provider. The initial topology is one database with module-owned schemas: `households`, `spending`, `investments`, `mortgages`, `imports`, plus a Hangfire-owned `jobs` schema.
+- SQL Server is the default candidate; the provider is not final until recorded in `README.md`. Adding its packages requires explicit approval.
+- Apply migrations as explicit deployment artifacts, not concurrently from every host.
+- Model money with fixed-precision decimals and ISO currency; never use binary floating point.
+- Store timestamps consistently in UTC and retain financially meaningful source/local dates separately.
+- Enforce ownership, foreign keys, required values, precision, deduplication, and concurrency in the database where applicable.
+- Preserve household ownership and financial source/correction provenance.
+- Import through durable batches/staging: ingest -> parse -> validate -> normalize -> deduplicate -> commit canonical records -> recalculate.
+- Keep uploaded content outside Hangfire arguments. Make import retries safe using provider IDs or deterministic fingerprints backed by unique constraints.
+
+## Code conventions
+
+- Put every source file in the project, capability, and folder that owns its responsibility.
+- Define one reusable top-level type per file and name the file after it. A type used by only one class may be nested.
+- Start private method names with a lowercase letter.
+- Give every interface an XML `<summary>` describing its purpose and contract.
+- Give every private method with crucial or complex logic an XML `<summary>` describing intent and important behavior, not implementation.
+- Add useful IDE-navigable XML references such as `<see cref="..."/>`, `<seealso cref="..."/>`, `<paramref name="..."/>`, `<typeparamref name="..."/>`, `<c>`, and `<see href="...">...</see>`. Add other XML elements only when they clarify constraints, assumptions, side effects, or outcomes.
+- Comment non-obvious assumptions at the controlling branch/line and explain why they are valid. Do not comment obvious mechanics.
+- Projects providing injectable services/options expose registration through their `DI` structure; hosts remain the only composition roots.
 - Do not install third-party packages without explicit user approval.
 
-## Tests
+## Tests and change control
 
-- Give every test a human-readable scenario comment covering its input, context, assumptions, and expected outcome.
+- Cover every code change with regression tests and run the affected suite after each repository change.
 - Use only the official Microsoft testing SDK; do not add third-party testing SDKs.
+- Give every test a human-readable scenario comment covering input, context, assumptions, and expected outcome.
+- Test database-dependent behavior against the selected real provider, not only an in-memory substitute.
+- Delete tests only when behavior is intentionally removed/replaced; retain equivalent coverage where applicable and explain the deletion.
+- Changes to projects, dependencies, references, module ownership, persistence strategy, schemas, or host responsibilities require explicit user approval and an update to this file. Also update `src/backend/README.md` and every affected parent README when their high-level architecture or project-level information changes.
