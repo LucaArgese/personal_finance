@@ -1,6 +1,6 @@
 # Backend Agent Contract
 
-Applies to `src/backend/**` in addition to the root `AGENTS.md`. This file is the detailed technical architecture contract. The adjacent `README.md` contains the high-level architecture and business concepts; keep both synchronized when their respective content changes.
+Applies to `src/backend/**` in addition to the [root `AGENTS.md`](../../AGENTS.md). This file is the detailed technical architecture contract. The adjacent `README.md` contains the high-level architecture and business concepts; keep both synchronized when their respective content changes.
 
 ## Architecture
 
