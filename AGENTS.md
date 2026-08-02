@@ -8,6 +8,8 @@ These rules apply across the entire repository. More specific instructions in ne
 - `src/backend` owns backend services and business logic. Follow `src/backend/AGENTS.md` and its README before changing that area.
 - `src/frontend` owns the user-facing application. Follow its local documentation and instructions when they are added.
 - Keep technical implementation details in the README belonging to the relevant source area; keep the root README focused on the project-level overview.
+- Use the modern `.slnx` format for .NET solution files; do not add legacy `.sln` files.
+- Declare NuGet package usage with versionless `PackageReference` items in the project that uses each package. Declare every package version centrally in the solution-level `Directory.Packages.props`; do not place package versions in project files.
 
 ## Documentation
 

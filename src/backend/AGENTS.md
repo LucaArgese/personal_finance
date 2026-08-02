@@ -13,6 +13,8 @@ Applies to `src/backend/**` in addition to the [root `AGENTS.md`](../../AGENTS.m
 
 ## Structure and ownership
 
+The backend solution is `PersonalFinance.slnx`, and its projects target .NET 10. The initial project files intentionally contain no application code; add folders and source files only when they own implemented behavior. NuGet versions are managed centrally by `Directory.Packages.props`, while each consuming project owns its versionless package references.
+
 Create projects/folders only when they own implemented behavior; do not add empty convention scaffolding.
 
 ```text

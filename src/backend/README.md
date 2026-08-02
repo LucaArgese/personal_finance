@@ -11,6 +11,8 @@ The backend is a modular monolith with two independently runnable entry points:
 
 Both entry points use the same business capabilities and relational database. The database is the source of truth for financial information and processing state; Hangfire coordinates background execution.
 
+The backend is scaffolded as the `PersonalFinance.slnx` .NET 10 solution. It contains `PersonalFinance.Api`, `PersonalFinance.Engine`, `PersonalFinance.Domain`, `PersonalFinance.Application`, and `PersonalFinance.Infrastructure`. The projects currently contain no application code or external package dependencies. Future package usage belongs in the consuming project, while package versions are managed centrally in `Directory.Packages.props`. Test projects will be added under `tests` alongside the behavior they verify.
+
 ```text
 Frontend
    |

@@ -19,4 +19,4 @@ src/
 └── frontend/   User-facing application
 ```
 
-The [`backend`](src/backend/README.md) README defines the backend architecture and technical direction. The `frontend` folder will contain its own README when its architecture and development workflow are established.
+The [`backend`](src/backend/README.md) README defines the backend architecture and technical direction. Its initial .NET 10 solution and empty project structure are now scaffolded. The `frontend` folder will contain its own README when its architecture and development workflow are established.
