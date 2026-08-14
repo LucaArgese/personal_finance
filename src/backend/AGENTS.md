@@ -7,7 +7,7 @@ Applies to `src/backend/**` in addition to the [root `AGENTS.md`](../../AGENTS.m
 - Implement a modular monolith with Clean Architecture dependency direction.
 - Run two composition roots: `PersonalFinance.Api` for synchronous HTTP and `PersonalFinance.Engine` for Hangfire execution. They share application/domain code but are independently runnable and scalable.
 - Keep the relational database as the source of truth. Hangfire storage schedules and tracks execution; it is not business storage.
-- Organize core code by capability: `Households`, `Spending`, `Investments`, `Mortgages`, and `Imports`.
+- Organize core code by capability: `Households`, `Cashflow`, `Investments`, `Mortgages`, and `Imports`.
 - Communicate across modules through explicit application contracts. Never query another module's tables or persistence implementation directly.
 - Do not introduce microservices, full CQRS, event sourcing, a message broker, per-module databases, or per-module assemblies without an evidenced requirement, explicit approval, and documentation updates.
 
@@ -62,8 +62,8 @@ Within core projects, use capability-first folders/namespaces. A module owns its
 
 ## Persistence and imports
 
-- Use EF Core with the selected relational provider. The initial topology is one database with module-owned schemas: `households`, `spending`, `investments`, `mortgages`, `imports`, plus a Hangfire-owned `jobs` schema.
-- SQL Server is the default candidate; the provider is not final until recorded in `README.md`. Adding its packages requires explicit approval.
+- Use EF Core with the selected relational provider. The initial topology is one database with module-owned schemas: `households`, `cashflow`, `investments`, `mortgages`, `imports`, plus a Hangfire-owned `jobs` schema.
+- SQL Server Express is the selected relational provider. Adding or changing provider packages requires explicit approval.
 - Apply migrations as explicit deployment artifacts, not concurrently from every host.
 - Model money with fixed-precision decimals and ISO currency; never use binary floating point.
 - Store timestamps consistently in UTC and retain financially meaningful source/local dates separately.

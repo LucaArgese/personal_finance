@@ -6,7 +6,7 @@ The project is intended to provide a clear overview of our financial situation a
 
 ## Planned areas
 
-- Spending and day-to-day expense tracking
+- Cash flow, including income, expenses, transfers, and account balances
 - Investments and portfolio insights
 - Mortgage information and progress
 - Additional household financial information as our needs evolve
@@ -19,4 +19,4 @@ src/
 └── frontend/   User-facing application
 ```
 
-The [`backend`](src/backend/README.md) README defines the backend architecture and technical direction. Its initial .NET 10 solution and empty project structure are now scaffolded. The `frontend` folder will contain its own README when its architecture and development workflow are established.
+The [`backend`](src/backend/README.md) README defines the backend architecture and technical direction. Its initial .NET 10 solution and empty project structure are now scaffolded. Product requirements for the first backend capability are defined in the [Cash Flow PRD](src/backend/documents/cashflow-prd.md). The `frontend` folder will contain its own README when its architecture and development workflow are established.

@@ -1,6 +1,6 @@
 # Backend
 
-The backend centralizes household financial data and the business processes needed to import, organize, and interpret it. It supports spending, investments, mortgages, and additional financial areas as the application evolves.
+The backend centralizes household financial data and the business processes needed to import, organize, and interpret it. It supports cash flow, investments, mortgages, and additional financial areas as the application evolves.
 
 ## Architecture overview
 
@@ -11,7 +11,7 @@ The backend is a modular monolith with two independently runnable entry points:
 
 Both entry points use the same business capabilities and relational database. The database is the source of truth for financial information and processing state; Hangfire coordinates background execution.
 
-The backend is scaffolded as the `PersonalFinance.slnx` .NET 10 solution. It contains `PersonalFinance.Api`, `PersonalFinance.Engine`, `PersonalFinance.Domain`, `PersonalFinance.Application`, and `PersonalFinance.Infrastructure`. The projects currently contain no application code or external package dependencies. Future package usage belongs in the consuming project, while package versions are managed centrally in `Directory.Packages.props`. Test projects will be added under `tests` alongside the behavior they verify.
+The backend is scaffolded as the `PersonalFinance.slnx` .NET 10 solution. It contains `PersonalFinance.Api`, `PersonalFinance.Engine`, `PersonalFinance.Domain`, `PersonalFinance.Application`, and `PersonalFinance.Infrastructure`. SQL Server Express is the selected relational provider. The production projects currently contain no application code or external package dependencies. Six executable MSTest projects under [`tests`](tests/README.md) establish the Domain, Application, Infrastructure integration, API integration, Engine integration, and critical end-to-end test boundaries. Future package usage belongs in the consuming project, while package versions are managed centrally in `Directory.Packages.props`.
 
 ```text
 Frontend
@@ -27,7 +27,7 @@ The application starts as one cohesive backend so that financial changes and rel
 ## Business capabilities
 
 - **Households:** ownership and sharing boundaries for all financial information.
-- **Spending:** accounts, transactions, categories, and day-to-day financial analysis.
+- **Cash Flow:** accounts, statement-imported transactions, categories, transfers, balances, and income and expense analysis. Its V1 product requirements are defined in the [`Cash Flow PRD`](documents/cashflow-prd.md), with delivery work tracked in the [`Cash Flow implementation checklist`](documents/cashflow-implementation-checklist.md).
 - **Investments:** investment accounts, instruments, positions, valuations, and portfolio insights.
 - **Mortgages:** loans, interest-rate periods, payments, amortization, and repayment progress.
 - **Imports:** durable ingestion of files or provider data, including validation, normalization, duplicate detection, processing status, and traceability.

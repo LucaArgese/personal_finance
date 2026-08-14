@@ -4,7 +4,7 @@ These rules apply across the entire repository. More specific instructions in ne
 
 ## Project structure
 
-- This project is a shared household finance application covering areas such as spending, investments, and mortgage management.
+- This project is a shared household finance application covering areas such as cash flow, investments, and mortgage management.
 - `src/backend` owns backend services and business logic. Follow `src/backend/AGENTS.md` and its README before changing that area.
 - `src/frontend` owns the user-facing application. Follow its local documentation and instructions when they are added.
 - Keep technical implementation details in the README belonging to the relevant source area; keep the root README focused on the project-level overview.
