@@ -100,6 +100,7 @@ Within core projects, use capability-first folders/namespaces. A module owns its
 ## Tests and change control
 
 - Apply shared compiler and analyzer policy centrally through `Directory.Build.props`; every backend production and test project must use the SDK's `AnalysisLevel` value `latest-all` (the MSBuild representation of all analyzer rules) and treat warnings as errors.
+- During collaborative code review, record every accepted reusable engineering principle in the applicable `AGENTS.md` as part of the same change. When pausing a multi-session review, update its repository handoff with completed decisions, verification state, working-tree cautions, and the exact next review point.
 - Cover every code change with regression tests and run the affected suite after each repository change.
 - Use only the official Microsoft testing SDK; do not add third-party testing SDKs.
 - Give every test a human-readable scenario comment covering input, context, assumptions, and expected outcome.
