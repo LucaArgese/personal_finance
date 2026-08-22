@@ -247,12 +247,12 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 ### 3.2 Upload and queue use case
 
-- [ ] Validate that the selected account exists and the uploaded content is an accepted CSV input.
-- [ ] Save the uploaded file to local storage under an opaque generated reference rather than a user-controlled path.
-- [ ] Persist the queued batch and transactional outbox entry atomically.
+- [x] Validate that the selected account exists and the uploaded content is an accepted CSV input.
+- [x] Save the uploaded file to local storage under an opaque generated reference rather than a user-controlled path.
+- [x] Persist the queued batch and transactional outbox entry atomically.
 - [ ] Return the stable batch ID and status-resource location to the API.
-- [ ] Compensate safely if file persistence succeeds but durable batch creation fails.
-- [ ] Add application tests for accepted uploads, unsupported banks, missing accounts, invalid input, and partial-failure cleanup.
+- [x] Compensate safely if file persistence succeeds but durable batch creation fails.
+- [x] Add application tests for accepted uploads, supported account-bank selection, missing accounts, invalid input, and partial-failure cleanup. Unsupported enum values are rejected at transport deserialization.
 
 ### 3.3 Process-import use case
 
