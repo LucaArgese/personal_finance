@@ -75,6 +75,59 @@ public sealed class TransactionAndTransferServiceTests
     }
 
     [TestMethod]
+    public async Task TransferDetectionLeavesUnmatchedMovementUnchanged()
+    {
+        // Scenario: no opposite same-day movement exists on another account; detection returns no pair and preserves the original transaction type.
+        var store = new InMemoryCashflowStore();
+        var outgoing = createTransaction(Guid.NewGuid(), Currency.Eur, TransactionDirection.Outgoing, TransactionType.Expense, new Money(50));
+        store.Transactions.Add(outgoing);
+        var service = new TransferService(store, store, new SequentialIdentifierGenerator(), store);
+
+        var transfer = await service.DetectAsync(outgoing.Id, CancellationToken.None);
+
+        Assert.IsNull(transfer);
+        Assert.AreEqual(TransactionType.Expense, outgoing.Type);
+        Assert.IsEmpty(store.Transfers);
+    }
+
+    [TestMethod]
+    public async Task TransferDetectionSupportsCrossCurrencyAccounts()
+    {
+        // Scenario: same-day opposite movements use different account currencies and amounts; they can still represent one internal cross-currency transfer.
+        var store = new InMemoryCashflowStore();
+        var outgoing = createTransaction(Guid.NewGuid(), Currency.Eur, TransactionDirection.Outgoing, TransactionType.Expense, new Money(100));
+        var incoming = createTransaction(Guid.NewGuid(), Currency.Usd, TransactionDirection.Incoming, TransactionType.Income, new Money(108));
+        store.Transactions.AddRange([outgoing, incoming]);
+        var service = new TransferService(store, store, new SequentialIdentifierGenerator(), store);
+
+        var transfer = await service.DetectAsync(outgoing.Id, CancellationToken.None);
+
+        Assert.IsNotNull(transfer);
+        Assert.AreEqual(transfer.Id, outgoing.InternalTransferId);
+        Assert.AreEqual(transfer.Id, incoming.InternalTransferId);
+    }
+
+    [TestMethod]
+    public async Task ManualTransferPairCanBeUnlinkedAndRestoresPreviousTypes()
+    {
+        // Scenario: a user manually pairs two movements and later corrects that decision; unlinking restores their prior expense and income meanings.
+        var store = new InMemoryCashflowStore();
+        var outgoing = createTransaction(Guid.NewGuid(), Currency.Eur, TransactionDirection.Outgoing, TransactionType.Expense, new Money(50));
+        var incoming = createTransaction(Guid.NewGuid(), Currency.Eur, TransactionDirection.Incoming, TransactionType.Income, new Money(50));
+        store.Transactions.AddRange([outgoing, incoming]);
+        var service = new TransferService(store, store, new SequentialIdentifierGenerator(), store);
+
+        var transfer = await service.PairAsync(outgoing.Id, incoming.Id, CancellationToken.None);
+        await service.UnlinkAsync(transfer.Id, CancellationToken.None);
+
+        Assert.AreEqual(TransactionType.Expense, outgoing.Type);
+        Assert.AreEqual(TransactionType.Income, incoming.Type);
+        Assert.IsNull(outgoing.InternalTransferId);
+        Assert.IsNull(incoming.InternalTransferId);
+        Assert.IsEmpty(store.Transfers);
+    }
+
+    [TestMethod]
     public async Task TransactionListRejectsUnboundedPagingAndUnknownSorts()
     {
         // Scenario: an API client requests an excessive page or arbitrary property sort; both inputs are rejected before reaching persistence.

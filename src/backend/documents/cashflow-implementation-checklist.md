@@ -218,7 +218,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Pair automatically only when exactly one unambiguous candidate satisfies the matching rules.
 - [x] Leave ambiguous and unmatched movements unchanged as income or expense.
 - [x] Make automatic pairing idempotent at the application boundary; database uniqueness for concurrent import processing remains tracked in Section 4.2.
-- [ ] Add application tests for exact matches, no match, ambiguous matches, cross-currency pairs, repeated execution, and manual override.
+- [x] Add application tests for exact matches, no match, ambiguous matches, cross-currency pairs, repeated execution, and manual override.
 
 ### 2.7 Reporting use cases
 
