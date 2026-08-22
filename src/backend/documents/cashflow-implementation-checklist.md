@@ -291,25 +291,25 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 ### 4.1 EF Core context and schema ownership
 
-- [ ] Implement the backend EF Core context in `PersonalFinance.Infrastructure`.
-- [ ] Expose registration through the Infrastructure `DI` structure.
-- [ ] Map Cashflow-owned data to the `cashflow` schema and import-owned data to the `imports` schema.
+- [x] Implement the backend EF Core context in `PersonalFinance.Infrastructure`.
+- [x] Expose registration through the Infrastructure `DI` structure.
+- [x] Map Cashflow-owned data to the `cashflow` schema and import-owned data to the `imports` schema.
 - [ ] Keep Hangfire tables in the `jobs` schema.
 - [ ] Configure all relationships, required values, delete behaviors, maximum lengths, precision, and concurrency tokens explicitly.
-- [ ] Keep persistence annotations and EF dependencies out of the Domain project.
+- [x] Keep persistence annotations and EF dependencies out of the Domain project.
 - [ ] Add provider-backed model-validation tests against SQL Server Express.
 
 ### 4.2 Relational model implementation
 
-- [ ] Map family members.
-- [ ] Map bank accounts with unique normalized bank-plus-IBAN identity.
-- [ ] Map account-owner membership with a composite uniqueness constraint.
+- [x] Map family members.
+- [x] Map bank accounts with unique normalized bank-plus-IBAN identity.
+- [x] Map account-owner membership with a composite uniqueness constraint.
 - [ ] Map categories with parent relationship, system protection data, and hierarchy constraints supported by SQL Server.
-- [ ] Map transactions with financial fields, review state, import provenance, duplicate identities, concurrency token, and optional foreign-currency detail.
-- [ ] Map transfer pairs with uniqueness constraints that prevent transaction reuse.
-- [ ] Map import batches and attempt history.
-- [ ] Map statement balance checkpoints and reconciliation results.
-- [ ] Add only indexes justified by uniqueness, foreign-key integrity, transaction browsing, duplicate checks, and required report filters; avoid speculative performance tuning.
+- [x] Map transactions with financial fields, review state, import provenance, duplicate identities, concurrency token, and optional foreign-currency detail.
+- [x] Map transfer pairs with uniqueness constraints that prevent transaction reuse.
+- [x] Map import batches and attempt history.
+- [x] Map statement balance checkpoints and reconciliation results.
+- [x] Add only indexes justified by uniqueness, foreign-key integrity, transaction browsing, duplicate checks, and required report filters; avoid speculative performance tuning.
 - [ ] Add SQL Server check constraints for absolute/positive amounts, valid required-state combinations, and other invariants that can be enforced relationally.
 - [ ] Add integration tests proving database constraints reject invalid direct writes.
 

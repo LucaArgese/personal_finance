@@ -13,6 +13,8 @@ Both entry points use the same business capabilities and relational database. Th
 
 The backend is the `PersonalFinance.slnx` .NET 10 solution. It contains `PersonalFinance.Api`, `PersonalFinance.Engine`, `PersonalFinance.Domain`, `PersonalFinance.Application`, and `PersonalFinance.Infrastructure`. SQL Server Express is the selected relational provider, using EF Core 10; Hangfire provides durable background execution. Package usage belongs in the consuming project, while package versions are managed centrally in `Directory.Packages.props`. Six executable MSTest projects under [`tests`](tests/README.md) establish the Domain, Application, Infrastructure integration, API integration, Engine integration, and critical end-to-end test boundaries. Cash Flow implementation decisions are recorded in the [`technical design`](documents/cashflow-technical-design.md).
 
+Cash Flow persistence uses `CashflowDbContext`, registered through `PersonalFinance.Infrastructure.DI`. Financial aggregates and normalized ownership/review records map to the `cashflow` schema; import batches, attempts, balance checkpoints, and transactional job intent map to `imports`. Database creation and upgrades remain explicit migration operations and are not performed by either host at startup.
+
 ```text
 Frontend
    |
