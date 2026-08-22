@@ -15,6 +15,8 @@ The backend is the `PersonalFinance.slnx` .NET 10 solution. It contains `Persona
 
 Cash Flow persistence uses `CashflowDbContext`, registered through `PersonalFinance.Infrastructure.DI`. Financial aggregates and normalized ownership/review records map to the `cashflow` schema; import batches, attempts, balance checkpoints, and transactional job intent map to `imports`. Database creation and upgrades remain explicit migration operations and are not performed by either host at startup.
 
+Infrastructure registration also provides the Cash Flow repository and unit-of-work adapters. Transaction browsing uses bounded pagination with a stable ID tie-breaker, while balance, cash-flow, and category reports aggregate in SQL Server. Reports keep currencies separate, roll child assignments into their parent category, include valid uncategorized movements, and exclude transfers and review items from income and expense totals. SQL duplicate-key and row-version failures are translated into application conflict and concurrency outcomes.
+
 ### SQL Server Express migrations
 
 Local development currently targets the named SQL Server Express instance `.\\SQLEXP2022` with Windows authentication. Supply the actual connection string through host configuration when the hosts are implemented; do not commit credentials or machine-specific database names.

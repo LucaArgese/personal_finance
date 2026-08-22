@@ -9,9 +9,9 @@ Complete tasks in dependency order unless a task explicitly has no dependency. E
 ## Resume status
 
 - Saved on 2026-08-22 before restarting Codex from the repository parent folder.
-- Latest completed slice: initial EF Core SQL Server model, stable category seed, explicit migration, and prefix-guarded provider-backed database lifecycle tests.
-- Next implementation slice: Section 4.4 persistence adapters, deterministic queries, reporting aggregation, and optimistic-concurrency result mapping.
-- Verification at save point: all 70 solution tests pass, including six SQL Server infrastructure tests that create and dispose isolated databases.
+- Latest completed slice: EF Core persistence adapters, deterministic pagination, SQL-side reporting and category roll-up, duplicate/concurrency result mapping, and review-state-aware relational constraints.
+- Next implementation slice: Section 4.5 local import-file storage.
+- Verification at save point: the infrastructure suite has 9 passing SQL Server tests; full-solution verification follows this checklist update.
 - Local `.codex`, `.vs`, and `PersonalFinance.Api/Properties` artifacts are intentionally excluded from commits.
 
 ## Architectural boundaries
@@ -291,9 +291,9 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Skip exact duplicates and count them in the batch.
 - [x] Define and document what constitutes a materially conflicting record.
 - [x] Persist conflicts as `NeedsReview` rather than silently overwriting or merging them.
-- [ ] Enforce duplicate safety with database uniqueness constraints in addition to application checks.
+- [x] Enforce duplicate safety with database uniqueness constraints in addition to application checks.
 - [x] Support overlapping statement periods without duplicating canonical transactions.
-- [ ] Add tests for stable IDs, fingerprints, normalization, overlap, exact duplicates, conflicts, and concurrent imports.
+- [x] Add tests for stable IDs, fingerprints, normalization, overlap, exact duplicates, conflicts, and concurrent imports.
 
 ## 4. Infrastructure and SQL Server Express
 
@@ -318,7 +318,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Map import batches and attempt history.
 - [x] Map statement balance checkpoints and reconciliation results.
 - [x] Add only indexes justified by uniqueness, foreign-key integrity, transaction browsing, duplicate checks, and required report filters; avoid speculative performance tuning.
-- [ ] Add SQL Server check constraints for absolute/positive amounts, valid required-state combinations, and other invariants that can be enforced relationally.
+- [x] Add SQL Server check constraints for absolute/positive amounts, valid required-state combinations, and other invariants that can be enforced relationally.
 - [x] Add integration tests proving database constraints reject invalid direct writes.
 
 ### 4.3 Initial migration and seed data
@@ -334,12 +334,12 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 ### 4.4 Persistence adapters
 
-- [ ] Implement application persistence ports without leaking tracked EF entities across boundaries.
-- [ ] Implement paginated queries using deterministic ordering.
-- [ ] Implement server-side report aggregation and category roll-up with correct currency separation.
-- [ ] Implement concurrency-conflict detection and application-level result mapping.
-- [ ] Implement transaction-level duplicate checks backed by unique database constraints.
-- [ ] Add SQL Server Express integration tests for repositories, queries, filters, pagination, reporting, and concurrent writes.
+- [x] Implement application persistence ports without leaking tracked EF entities across boundaries.
+- [x] Implement paginated queries using deterministic ordering.
+- [x] Implement server-side report aggregation and category roll-up with correct currency separation.
+- [x] Implement concurrency-conflict detection and application-level result mapping.
+- [x] Implement transaction-level duplicate checks backed by unique database constraints.
+- [x] Add SQL Server Express integration tests for repositories, queries, filters, pagination, reporting, and concurrent writes.
 
 ### 4.5 Local import-file storage
 

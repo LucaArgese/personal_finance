@@ -84,7 +84,7 @@ public sealed class CashflowDbContext(DbContextOptions<CashflowDbContext> option
         var transaction = modelBuilder.Entity<Transaction>();
         transaction.ToTable("Transactions", "cashflow", table =>
         {
-            table.HasCheckConstraint("CK_Transactions_PositiveAmount", "[ChargedAmount] IS NULL OR [ChargedAmount] > 0");
+            table.HasCheckConstraint("CK_Transactions_ValidRequiredFields", "[Status] = 'NeedsReview' OR ([Status] = 'Valid' AND [EffectiveDate] IS NOT NULL AND [ChargedAmount] > 0 AND [ChargedCurrency] IS NOT NULL AND [Direction] IS NOT NULL AND [Type] IS NOT NULL)");
             table.HasCheckConstraint("CK_Transactions_OriginalAmountPositive", "[OriginalAmount] IS NULL OR [OriginalAmount] > 0");
         });
         transaction.HasKey(item => item.Id);
