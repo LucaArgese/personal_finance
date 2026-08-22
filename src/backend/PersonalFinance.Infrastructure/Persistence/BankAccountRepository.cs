@@ -33,7 +33,7 @@ public sealed class BankAccountRepository(CashflowDbContext context) : IBankAcco
 
     internal async Task SynchronizeOwnersAsync(CancellationToken cancellationToken)
     {
-        foreach (var account in context.ChangeTracker.Entries<BankAccount>().Where(entry => entry.State is not EntityState.Added and not EntityState.Deleted).Select(entry => entry.Entity))
+        foreach (var account in context.ChangeTracker.Entries<BankAccount>().Where(entry => entry.State is not EntityState.Added and not EntityState.Deleted).Select(entry => entry.Entity).ToArray())
         {
             var existing = await context.BankAccountOwners.Where(owner => owner.AccountId == account.Id).ToListAsync(cancellationToken);
             context.BankAccountOwners.RemoveRange(existing.Where(owner => !account.OwnerIds.Contains(owner.MemberId)));

@@ -9,9 +9,9 @@ Complete tasks in dependency order unless a task explicitly has no dependency. E
 ## Resume status
 
 - Saved on 2026-08-22 before restarting Codex from the repository parent folder.
-- Latest completed slice: transactional import outbox, crash-safe dispatcher claims, Hangfire submission, and the independently runnable Engine `imports` worker.
-- Next implementation slice: Section 5 API host.
-- Verification at save point: all 84 solution tests pass, including 18 infrastructure and 3 Engine integration tests.
+- Latest completed slice: executable V1 Cash Flow API with management, transaction/transfer, import, and reporting routes plus in-process SQL Server integration coverage.
+- Next implementation slice: close remaining application/reporting concurrency coverage, expand API scenario coverage, then complete end-to-end verification.
+- Verification at save point: the API integration suite has 5 passing tests; full-solution verification follows this checklist update.
 - Local `.codex`, `.vs`, and `PersonalFinance.Api/Properties` artifacts are intentionally excluded from commits.
 
 ## Architectural boundaries
@@ -77,7 +77,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Define sanitized real-provider CSV fixture requirements.
 - [x] Define safe diagnostic output and prohibit raw financial data or credentials in test results.
 - [x] Define a SQL Server-capable CI execution environment and suite order.
-- [ ] Make the API an executable composition root and expose the entry point required by Microsoft's in-process API test host when the first endpoint is implemented.
+- [x] Make the API an executable composition root and expose the entry point required by Microsoft's in-process API test host when the first endpoint is implemented.
 - [x] Obtain and sanitize representative CSV fixtures before accepting each bank adapter.
 - [x] Implement the reusable SQL Server Express database lifecycle harness with the exact `PersonalFinance_Test_` safety prefix before the first database integration test.
 - [ ] Implement bounded asynchronous polling helpers before the first Engine or end-to-end workflow test.
@@ -258,7 +258,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Validate that the selected account exists and the uploaded content is an accepted CSV input.
 - [x] Save the uploaded file to local storage under an opaque generated reference rather than a user-controlled path.
 - [x] Persist the queued batch and transactional outbox entry atomically.
-- [ ] Return the stable batch ID and status-resource location to the API.
+- [x] Return the stable batch ID and status-resource location to the API.
 - [x] Compensate safely if file persistence succeeds but durable batch creation fails.
 - [x] Add application tests for accepted uploads, supported account-bank selection, missing accounts, invalid input, and partial-failure cleanup. Undefined bank values are also rejected by the account domain invariant.
 
@@ -379,70 +379,70 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 ### 5.1 Composition and configuration
 
-- [ ] Register Application and Infrastructure services through their `DI` structures.
-- [ ] Configure the SQL Server Express connection without committing secrets.
-- [ ] Configure the local import-storage root and upload limits.
-- [ ] Configure Hangfire client/outbox dispatch without running the Hangfire server in the API host.
-- [ ] Add startup validation for required configuration.
-- [ ] Keep migrations as an explicit operator/deployment action.
+- [x] Register Application and Infrastructure services through their `DI` structures.
+- [x] Configure the SQL Server Express connection without committing secrets.
+- [x] Configure the local import-storage root and upload limits.
+- [x] Configure Hangfire client/outbox dispatch without running the Hangfire server in the API host.
+- [x] Add startup validation for required configuration.
+- [x] Keep migrations as an explicit operator/deployment action.
 
 ### 5.2 HTTP conventions
 
-- [ ] Define consistent route naming under the Cashflow capability.
-- [ ] Define transport DTOs independently from domain and persistence types.
-- [ ] Define validation-problem and business-conflict responses.
-- [ ] Map not-found, invariant violation, duplicate, concurrency, disabled-operation, and processing-state outcomes to consistent HTTP status codes.
-- [ ] Use `202 Accepted` plus a status URI for queued imports.
-- [ ] Define pagination request limits and response metadata.
-- [ ] Define sortable and filterable fields explicitly rather than accepting arbitrary property names.
+- [x] Define consistent route naming under the Cashflow capability.
+- [x] Define transport DTOs independently from domain and persistence types.
+- [x] Define validation-problem and business-conflict responses.
+- [x] Map not-found, invariant violation, duplicate, concurrency, disabled-operation, and processing-state outcomes to consistent HTTP status codes.
+- [x] Use `202 Accepted` plus a status URI for queued imports.
+- [x] Define pagination request limits and response metadata.
+- [x] Define sortable and filterable fields explicitly rather than accepting arbitrary property names.
 - [ ] Add OpenAPI descriptions for all endpoints and disabled V1 operations.
 
 ### 5.3 Family-member endpoints
 
-- [ ] Add create, get, list, update, and delete endpoints.
-- [ ] Return a conflict response when deletion is blocked by account ownership.
+- [x] Add create, get, list, update, and delete endpoints.
+- [x] Return a conflict response when deletion is blocked by account ownership.
 - [ ] Add API integration tests for happy paths, validation, not-found, and conflict behavior.
 
 ### 5.4 Bank-account and ownership endpoints
 
-- [ ] Add create, get, list, update, and delete endpoints.
-- [ ] Include explicit owners and derived balance in appropriate responses.
-- [ ] Add or update ownership through invariant-safe operations.
-- [ ] Return a conflict response when deletion or currency changes are blocked by financial history.
+- [x] Add create, get, list, update, and delete endpoints.
+- [x] Include explicit owners and derived balance in appropriate responses.
+- [x] Add or update ownership through invariant-safe operations.
+- [x] Return a conflict response when deletion or currency changes are blocked by financial history.
 - [ ] Add API integration tests for personal and joint ownership, uniqueness, balance output, and protected operations.
 
 ### 5.5 Category endpoints
 
-- [ ] Add create, get, hierarchy list, update, activate/deactivate, and delete endpoints.
-- [ ] Expose system-category and parent information needed by clients.
-- [ ] Return conflict responses for protected or referenced categories.
+- [x] Add create, get, hierarchy list, update, activate/deactivate, and delete endpoints.
+- [x] Expose system-category and parent information needed by clients.
+- [x] Return conflict responses for protected or referenced categories.
 - [ ] Add API integration tests for hierarchy validation and every protected operation.
 
 ### 5.6 Transaction and transfer endpoints
 
-- [ ] Add get and paginated/filterable/sortable list endpoints.
+- [x] Add get and paginated/filterable/sortable list endpoints.
 - [ ] Add update and review-promotion endpoints with concurrency handling.
-- [ ] Add create and delete routes that clearly return the chosen V1-disabled response.
-- [ ] Add manual transfer-pair and unpair/correction endpoints.
-- [ ] Ensure response models expose original and charged monetary values without ambiguity.
+- [x] Add create and delete routes that clearly return the chosen V1-disabled response.
+- [x] Add manual transfer-pair and unpair/correction endpoints.
+- [x] Ensure response models expose original and charged monetary values without ambiguity.
 - [ ] Add API integration tests for filters, pagination, sorting, update, review, transfer pairing, concurrency, and disabled operations.
 
 ### 5.7 Import endpoints
 
-- [ ] Add CSV upload endpoint requiring selected account ID.
-- [ ] Return `202 Accepted`, batch ID, and status URI.
-- [ ] Add batch get and paginated list endpoints.
-- [ ] Add failed-batch retry and delete endpoints.
-- [ ] Reject mutation or deletion of completed batches.
-- [ ] Expose counts, timing, reconciliation outcome, and sanitized attempt errors.
+- [x] Add CSV upload endpoint requiring selected account ID.
+- [x] Return `202 Accepted`, batch ID, and status URI.
+- [x] Add batch get and paginated list endpoints.
+- [x] Add failed-batch retry and delete endpoints.
+- [x] Reject mutation or deletion of completed batches.
+- [x] Expose counts, timing, reconciliation outcome, and sanitized attempt errors.
 - [ ] Add API integration tests for upload, status, retry, deletion restrictions, invalid files, and IBAN mismatch.
 
 ### 5.8 Reporting endpoints
 
-- [ ] Add account-balance endpoint.
-- [ ] Add cash-flow totals endpoint with day/month/year grouping.
-- [ ] Add category totals endpoint with parent roll-up.
-- [ ] Support the PRD's report filters and currency-separated results.
+- [x] Add account-balance endpoint.
+- [x] Add cash-flow totals endpoint with day/month/year grouping.
+- [x] Add category totals endpoint with parent roll-up.
+- [x] Support the PRD's report filters and currency-separated results.
 - [ ] Add API integration tests proving transfers and review items are excluded while uncategorized valid transactions are included.
 
 ## 6. Engine host
@@ -494,10 +494,10 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [ ] Update `src/backend/README.md` with setup, SQL Server Express connection, migration, API, Engine, Hangfire, local-file, and test instructions as each capability becomes real.
 - [ ] Update the root README when project-level supported capabilities change.
 - [ ] Keep `src/backend/AGENTS.md` synchronized with approved architecture, schema, dependency, and host-responsibility changes.
-- [ ] Document required configuration keys without committing credentials or machine-specific paths.
+- [x] Document required configuration keys without committing credentials or machine-specific paths.
 - [ ] Document how to create, migrate, back up, and restore the SQL Server Express database.
 - [ ] Document how failed import files are located, retried, and intentionally deleted through supported application behavior.
-- [ ] Document that authentication and authorization are absent in V1 and that deployment must remain on a trusted internal network.
+- [x] Document that authentication and authorization are absent in V1 and that deployment must remain on a trusted internal network.
 - [x] Document how sanitized bank fixtures are maintained when provider CSV layouts change.
 - [ ] Ensure comments and XML documentation describe non-obvious assumptions and remain accurate.
 

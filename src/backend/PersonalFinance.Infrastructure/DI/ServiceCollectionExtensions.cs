@@ -29,7 +29,6 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
         services.AddScoped<IImportBatchRepository, ImportBatchRepository>();
         services.AddScoped<IImportJobOutbox, ImportJobOutbox>();
-        services.AddScoped<IImportOutboxDispatcher, ImportOutboxDispatcher>();
         services.AddSingleton<IBankStatementParser, AbnAmroCsvStatementParser>();
         services.AddSingleton<IBankStatementParser, BunqCsvStatementParser>();
         services.AddSingleton<IBankStatementParser, RevolutCsvStatementParser>();

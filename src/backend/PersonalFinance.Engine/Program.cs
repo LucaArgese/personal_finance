@@ -18,6 +18,7 @@ builder.Services.AddPersonalFinanceApplication();
 builder.Services.AddCashflowInfrastructure(connectionString);
 builder.Services.AddLocalImportFileStorage(storageRoot);
 builder.Services.AddScoped<IImportJobSubmitter, HangfireImportJobSubmitter>();
+builder.Services.AddScoped<IImportOutboxDispatcher, PersonalFinance.Infrastructure.Persistence.ImportOutboxDispatcher>();
 builder.Services.AddHangfire(configuration => configuration.UseSqlServerStorage(connectionString, new SqlServerStorageOptions
 {
     SchemaName = "jobs",

@@ -25,6 +25,10 @@ Infrastructure registration includes built-in CSV strategies for ABN AMRO semico
 
 For local development, supply configuration through environment variables or user secrets rather than committed settings, for example `ConnectionStrings__PersonalFinance` and `Imports__StorageRoot`. Apply business migrations explicitly before starting the worker; Hangfire manages its own `jobs` schema.
 
+`PersonalFinance.Api` is an executable minimal API rooted at `/api/v1/cashflow`. It exposes family-member, bank-account, category, transaction/transfer, import-status, and reporting resources. Queued uploads return `202 Accepted` and their status URI; manual transaction creation/deletion returns `405`. Errors use problem details with a stable `code` extension. OpenAPI JSON is available at `/openapi/v1.json`.
+
+The API requires `ConnectionStrings:PersonalFinance` and `Imports:StorageRoot`; `Imports:MaxUploadBytes` is optional, defaults to 10 MiB, and must be between 1 byte and 100 MiB. The API registers only durable outbox creation and does not run a Hangfire server. Authentication and authorization are intentionally absent in V1, so both hosts must remain on a trusted internal network and must not be exposed directly to an untrusted network.
+
 ### SQL Server Express migrations
 
 Local development currently targets the named SQL Server Express instance `.\\SQLEXP2022` with Windows authentication. Supply the actual connection string through host configuration when the hosts are implemented; do not commit credentials or machine-specific database names.
