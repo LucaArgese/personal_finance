@@ -14,6 +14,7 @@ internal sealed class CashflowApiFactory : WebApplicationFactory<Program>
     private readonly string storageRoot = Path.Combine(Path.GetTempPath(), "PersonalFinance_ApiTest_" + Guid.NewGuid().ToString("N"));
     private bool initialized;
     private bool cleaned;
+    public string StorageRoot => storageRoot;
 
     public CashflowApiFactory()
     {

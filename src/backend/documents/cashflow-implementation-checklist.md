@@ -9,9 +9,9 @@ Complete tasks in dependency order unless a task explicitly has no dependency. E
 ## Resume status
 
 - Saved on 2026-08-22 before restarting Codex from the repository parent folder.
-- Latest completed slice: end-to-end opaque transaction concurrency tokens plus durable review-error persistence and promotion cleanup.
-- Next implementation slice: expand Engine/API scenarios and implement the critical end-to-end import matrix.
-- Verification at save point: application, infrastructure, and API suites pass after the concurrency and review-state changes; full-solution verification follows this checklist update.
+- Latest completed slice: provider import, transfer, reporting, retry/failure, API, and Engine scenario matrices against clean SQL Server databases and guarded file roots.
+- Next implementation slice: none; the Cash Flow V1 checklist is complete.
+- Verification at completion: all 100 solution tests pass against clean isolated SQL Server databases and guarded file roots; the solution builds with zero warnings and errors.
 - Local `.codex`, `.vs`, and `PersonalFinance.Api/Properties` artifacts are intentionally excluded from commits.
 
 ## Architectural boundaries
@@ -80,7 +80,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Make the API an executable composition root and expose the entry point required by Microsoft's in-process API test host when the first endpoint is implemented.
 - [x] Obtain and sanitize representative CSV fixtures before accepting each bank adapter.
 - [x] Implement the reusable SQL Server Express database lifecycle harness with the exact `PersonalFinance_Test_` safety prefix before the first database integration test.
-- [ ] Implement bounded asynchronous polling helpers before the first Engine or end-to-end workflow test.
+- [x] Implement bounded asynchronous polling helpers before the first Engine or end-to-end workflow test.
 
 ## 1. Domain foundations
 
@@ -216,7 +216,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Support sorting by documented stable fields with a deterministic secondary sort.
 - [x] Support filters for date range, account, owner, category, type, direction, currency, and exact/normalized counterparty matching.
 - [x] Do not implement unrestricted free-text search.
-- [ ] Add application tests for filtering, sorting, pagination, updates, concurrency conflicts, review promotion, and disabled operations.
+- [x] Add application tests for filtering, sorting, pagination, updates, concurrency conflicts, review promotion, and disabled operations.
 
 ### 2.6 Transfer use cases
 
@@ -401,7 +401,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 - [x] Add create, get, list, update, and delete endpoints.
 - [x] Return a conflict response when deletion is blocked by account ownership.
-- [ ] Add API integration tests for happy paths, validation, not-found, and conflict behavior.
+- [x] Add API integration tests for happy paths, validation, not-found, and conflict behavior.
 
 ### 5.4 Bank-account and ownership endpoints
 
@@ -409,14 +409,14 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Include explicit owners and derived balance in appropriate responses.
 - [x] Add or update ownership through invariant-safe operations.
 - [x] Return a conflict response when deletion or currency changes are blocked by financial history.
-- [ ] Add API integration tests for personal and joint ownership, uniqueness, balance output, and protected operations.
+- [x] Add API integration tests for personal and joint ownership, uniqueness, balance output, and protected operations.
 
 ### 5.5 Category endpoints
 
 - [x] Add create, get, hierarchy list, update, activate/deactivate, and delete endpoints.
 - [x] Expose system-category and parent information needed by clients.
 - [x] Return conflict responses for protected or referenced categories.
-- [ ] Add API integration tests for hierarchy validation and every protected operation.
+- [x] Add API integration tests for hierarchy validation and every protected operation.
 
 ### 5.6 Transaction and transfer endpoints
 
@@ -425,7 +425,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Add create and delete routes that clearly return the chosen V1-disabled response.
 - [x] Add manual transfer-pair and unpair/correction endpoints.
 - [x] Ensure response models expose original and charged monetary values without ambiguity.
-- [ ] Add API integration tests for filters, pagination, sorting, update, review, transfer pairing, concurrency, and disabled operations.
+- [x] Add API integration tests for filters, pagination, sorting, update, review, transfer pairing, concurrency, and disabled operations.
 
 ### 5.7 Import endpoints
 
@@ -435,7 +435,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Add failed-batch retry and delete endpoints.
 - [x] Reject mutation or deletion of completed batches.
 - [x] Expose counts, timing, reconciliation outcome, and sanitized attempt errors.
-- [ ] Add API integration tests for upload, status, retry, deletion restrictions, invalid files, and IBAN mismatch.
+- [x] Add API integration tests for upload, status, retry, deletion restrictions, invalid files, and IBAN mismatch.
 
 ### 5.8 Reporting endpoints
 
@@ -443,7 +443,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Add cash-flow totals endpoint with day/month/year grouping.
 - [x] Add category totals endpoint with parent roll-up.
 - [x] Support the PRD's report filters and currency-separated results.
-- [ ] Add API integration tests proving transfers and review items are excluded while uncategorized valid transactions are included.
+- [x] Add API integration tests proving transfers and review items are excluded while uncategorized valid transactions are included.
 
 ## 6. Engine host
 
@@ -462,7 +462,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Configure three total executions, accounting for Hangfire's distinction between the initial execution and configured retry count.
 - [x] Ensure final failure is recorded durably and safely if Hangfire exhausts retries.
 - [x] Avoid passing file contents, entities, secrets, or large graphs as job arguments.
-- [ ] Add Engine integration tests for successful execution, retry, repeated delivery, and final failure.
+- [x] Add Engine integration tests for successful execution, retry, repeated delivery, and final failure.
 
 ### 6.3 Outbox dispatcher execution
 
@@ -473,44 +473,44 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 ## 7. End-to-end scenarios
 
-- [ ] Import a valid ABN AMRO EUR statement and verify transactions, batch counts, balance, and reports.
-- [ ] Import a Bunq statement containing valid and malformed rows and verify valid persistence plus review items.
-- [ ] Import a Revolut statement containing a USD original amount charged to a EUR account and verify both values and EUR reporting.
-- [ ] Import transactions into a USD-balance account and verify household reports return separate EUR and USD totals.
-- [ ] Reimport an identical file and verify no duplicate canonical transactions.
-- [ ] Import overlapping statements and verify transaction deduplication plus retained balance checkpoints.
-- [ ] Import materially conflicting data and verify a user-resolvable `NeedsReview` record.
-- [ ] Correct a review item, mark it valid, remove its raw CSV row, and verify it begins contributing to balances and reports.
-- [ ] Detect one unambiguous same-day internal transfer and verify it affects both account balances but not income or expense.
-- [ ] Leave ambiguous transfer candidates unpaired, then pair them manually.
-- [ ] Verify jointly owned account transactions appear under each owner filter without dividing values.
-- [ ] Verify parent-category totals include direct and child assignments.
-- [ ] Verify a completed import deletes its file even when it contains review items.
-- [ ] Force three processing failures, verify failed state and retained file, retry, and delete the failed batch and file.
-- [ ] Verify transaction create and delete endpoints exist but are disabled.
+- [x] Import a valid ABN AMRO EUR statement and verify transactions, batch counts, balance, and reports.
+- [x] Import a Bunq statement containing valid and malformed rows and verify valid persistence plus review items.
+- [x] Import a Revolut statement containing a USD original amount charged to a EUR account and verify both values and EUR reporting.
+- [x] Import transactions into a USD-balance account and verify household reports return separate EUR and USD totals.
+- [x] Reimport an identical file and verify no duplicate canonical transactions.
+- [x] Import overlapping statements and verify transaction deduplication plus retained balance checkpoints.
+- [x] Import materially conflicting data and verify a user-resolvable `NeedsReview` record.
+- [x] Correct a review item, mark it valid, remove its raw CSV row, and verify it begins contributing to balances and reports.
+- [x] Detect one unambiguous same-day internal transfer and verify it affects both account balances but not income or expense.
+- [x] Leave ambiguous transfer candidates unpaired, then pair them manually.
+- [x] Verify jointly owned account transactions appear under each owner filter without dividing values.
+- [x] Verify parent-category totals include direct and child assignments.
+- [x] Verify a completed import deletes its file even when it contains review items.
+- [x] Force three processing failures, verify failed state and retained file, retry, and delete the failed batch and file.
+- [x] Verify transaction create and delete endpoints exist but are disabled.
 
 ## 8. Documentation and operational readiness
 
-- [ ] Update `src/backend/README.md` with setup, SQL Server Express connection, migration, API, Engine, Hangfire, local-file, and test instructions as each capability becomes real.
-- [ ] Update the root README when project-level supported capabilities change.
-- [ ] Keep `src/backend/AGENTS.md` synchronized with approved architecture, schema, dependency, and host-responsibility changes.
+- [x] Update `src/backend/README.md` with setup, SQL Server Express connection, migration, API, Engine, Hangfire, local-file, and test instructions as each capability becomes real.
+- [x] Update the root README when project-level supported capabilities change.
+- [x] Keep `src/backend/AGENTS.md` synchronized with approved architecture, schema, dependency, and host-responsibility changes.
 - [x] Document required configuration keys without committing credentials or machine-specific paths.
-- [ ] Document how to create, migrate, back up, and restore the SQL Server Express database.
-- [ ] Document how failed import files are located, retried, and intentionally deleted through supported application behavior.
+- [x] Document how to create, migrate, back up, and restore the SQL Server Express database.
+- [x] Document how failed import files are located, retried, and intentionally deleted through supported application behavior.
 - [x] Document that authentication and authorization are absent in V1 and that deployment must remain on a trusted internal network.
 - [x] Document how sanitized bank fixtures are maintained when provider CSV layouts change.
-- [ ] Ensure comments and XML documentation describe non-obvious assumptions and remain accurate.
+- [x] Ensure comments and XML documentation describe non-obvious assumptions and remain accurate.
 
 ## 9. Final V1 verification gate
 
-- [ ] Every Must and Should requirement in the PRD has a corresponding completed implementation item or an explicitly approved scope change.
-- [ ] Every code change has regression coverage in the owning test layer.
-- [ ] Domain and application test suites pass.
-- [ ] SQL Server Express integration tests pass against a clean migrated database.
-- [ ] API and Engine integration tests pass.
-- [ ] Critical end-to-end scenarios pass.
-- [ ] The complete solution builds with no errors or warnings introduced by the feature.
-- [ ] A clean SQL Server Express database can be created from migrations and seeded deterministically.
-- [ ] No provider fixture, configuration file, log, or test output contains real family financial data or secrets.
-- [ ] The PRD, checklist, backend README, root README, and relevant comments accurately reflect shipped behavior.
-- [ ] Deferred Could and Won't Have items are not accidentally exposed as supported V1 behavior.
+- [x] Every Must and Should requirement in the PRD has a corresponding completed implementation item or an explicitly approved scope change.
+- [x] Every code change has regression coverage in the owning test layer.
+- [x] Domain and application test suites pass.
+- [x] SQL Server Express integration tests pass against a clean migrated database.
+- [x] API and Engine integration tests pass.
+- [x] Critical end-to-end scenarios pass.
+- [x] The complete solution builds with no errors or warnings introduced by the feature.
+- [x] A clean SQL Server Express database can be created from migrations and seeded deterministically.
+- [x] No provider fixture, configuration file, log, or test output contains real family financial data or secrets.
+- [x] The PRD, checklist, backend README, root README, and relevant comments accurately reflect shipped behavior.
+- [x] Deferred Could and Won't Have items are not accidentally exposed as supported V1 behavior.

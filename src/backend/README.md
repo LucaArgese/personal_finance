@@ -31,6 +31,8 @@ Transaction reads expose an opaque base64 concurrency token. Correction and revi
 
 The API requires `ConnectionStrings:PersonalFinance` and `Imports:StorageRoot`; `Imports:MaxUploadBytes` is optional, defaults to 10 MiB, and must be between 1 byte and 100 MiB. The API registers only durable outbox creation and does not run a Hangfire server. Authentication and authorization are intentionally absent in V1, so both hosts must remain on a trusted internal network and must not be exposed directly to an untrusted network.
 
+Failed imports retain their opaque file beneath `Imports:StorageRoot`; status responses expose sanitized attempt errors, never the storage path. `POST /api/v1/cashflow/imports/{id}/retry` re-queues a failed batch while attempts remain. `DELETE /api/v1/cashflow/imports/{id}` intentionally removes a failed batch and its retained file. Operators should use these routes instead of manipulating opaque files directly.
+
 ### SQL Server Express migrations
 
 Local development currently targets the named SQL Server Express instance `.\\SQLEXP2022` with Windows authentication. Supply the actual connection string through host configuration when the hosts are implemented; do not commit credentials or machine-specific database names.
@@ -48,6 +50,16 @@ dotnet ef migrations add <MigrationName> --project PersonalFinance.Infrastructur
 ```
 
 Neither the API nor Engine applies migrations at startup. Provider-backed tests generate databases whose names begin with the exact `PersonalFinance_Test_` prefix and refuse destructive cleanup for any other name.
+
+Create a local database by applying migrations to a new database name. Back up and restore with SQL Server tooling while both hosts are stopped:
+
+```sql
+BACKUP DATABASE [PersonalFinance] TO DISK = N'D:\Backups\PersonalFinance.bak' WITH INIT, CHECKSUM;
+RESTORE VERIFYONLY FROM DISK = N'D:\Backups\PersonalFinance.bak' WITH CHECKSUM;
+RESTORE DATABASE [PersonalFinance] FROM DISK = N'D:\Backups\PersonalFinance.bak' WITH REPLACE, RECOVERY;
+```
+
+Use operator-controlled paths and database names, never committed configuration. Test restoration to a separate database before relying on a backup.
 
 ```text
 Frontend

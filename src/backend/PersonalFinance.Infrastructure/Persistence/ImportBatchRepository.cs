@@ -22,4 +22,17 @@ public sealed class ImportBatchRepository(CashflowDbContext context) : IImportBa
 
     public Task AddCheckpointAsync(BalanceCheckpoint checkpoint, CancellationToken cancellationToken) => context.BalanceCheckpoints.AddAsync(checkpoint, cancellationToken).AsTask();
     public void Remove(ImportBatch batch) => context.ImportBatches.Remove(batch);
+
+    internal void TrackNewAttempts()
+    {
+        foreach (var batch in context.ChangeTracker.Entries<ImportBatch>().Select(entry => entry.Entity).ToArray())
+        {
+            foreach (var attempt in batch.Attempts)
+            {
+                var entry = context.Entry(attempt);
+                // EF sees a non-empty client-generated key in a newly appended backing collection as Modified; an open attempt created by the aggregate is necessarily new.
+                if (!attempt.EndedAtUtc.HasValue && entry.State is EntityState.Detached or EntityState.Modified) entry.State = EntityState.Added;
+            }
+        }
+    }
 }

@@ -104,12 +104,12 @@ public sealed class PersistenceAdapterTests
         var second = await competing.Transactions.SingleAsync(item => item.Id == original.Id);
         first.Correct(new TransactionDetails(account.Id, first.EffectiveDate, new Money(11), Currency.Eur, first.Direction, first.Type, CategoryId: first.CategoryId), Currency.Eur);
         second.Correct(new TransactionDetails(account.Id, second.EffectiveDate, new Money(12), Currency.Eur, second.Direction, second.Type, CategoryId: second.CategoryId), Currency.Eur);
-        await new EfUnitOfWork(database.Context, new BankAccountRepository(database.Context), new TransactionRepository(database.Context)).SaveChangesAsync(CancellationToken.None);
-        var concurrency = await Assert.ThrowsExactlyAsync<ApplicationRuleException>(() => new EfUnitOfWork(competing, new BankAccountRepository(competing), new TransactionRepository(competing)).SaveChangesAsync(CancellationToken.None));
+        await new EfUnitOfWork(database.Context, new BankAccountRepository(database.Context), new TransactionRepository(database.Context), new ImportBatchRepository(database.Context)).SaveChangesAsync(CancellationToken.None);
+        var concurrency = await Assert.ThrowsExactlyAsync<ApplicationRuleException>(() => new EfUnitOfWork(competing, new BankAccountRepository(competing), new TransactionRepository(competing), new ImportBatchRepository(competing)).SaveChangesAsync(CancellationToken.None));
 
         competing.ChangeTracker.Clear();
         await competing.Transactions.AddAsync(transaction(Guid.NewGuid(), batch.Id, account.Id, 13, TransactionDirection.Outgoing, TransactionType.Expense, Category.NotCategorizedId, "U"));
-        var duplicate = await Assert.ThrowsExactlyAsync<ApplicationRuleException>(() => new EfUnitOfWork(competing, new BankAccountRepository(competing), new TransactionRepository(competing)).SaveChangesAsync(CancellationToken.None));
+        var duplicate = await Assert.ThrowsExactlyAsync<ApplicationRuleException>(() => new EfUnitOfWork(competing, new BankAccountRepository(competing), new TransactionRepository(competing), new ImportBatchRepository(competing)).SaveChangesAsync(CancellationToken.None));
 
         Assert.AreEqual(ApplicationErrorCode.Concurrency, concurrency.Code);
         Assert.AreEqual(ApplicationErrorCode.Conflict, duplicate.Code);

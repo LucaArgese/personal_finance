@@ -158,6 +158,27 @@ public sealed class TransactionAndTransferServiceTests
         await Task.CompletedTask;
     }
 
+    [TestMethod]
+    public async Task TransactionListAppliesEveryFilterStableSortAndPage()
+    {
+        // Scenario: transactions vary by date, account owner, category, type, direction, currency, and counterparty; the fully filtered request returns the stable amount-sorted second page only.
+        var store = new InMemoryCashflowStore();
+        var ownerId = Guid.NewGuid();
+        var account = BankAccount.Create(Guid.NewGuid(), BankProvider.Bunq, new Iban("NL91ABNA0417164300"), Currency.Eur, [ownerId]);
+        store.Accounts.Add(account);
+        var first = createTransaction(account.Id, Currency.Eur, TransactionDirection.Outgoing, TransactionType.Expense, new Money(10));
+        var second = createTransaction(account.Id, Currency.Eur, TransactionDirection.Outgoing, TransactionType.Expense, new Money(20));
+        first.Correct(new TransactionDetails(account.Id, new DateOnly(2026, 8, 14), first.ChargedAmount, Currency.Eur, first.Direction, first.Type, Counterparty: "Example first", CategoryId: Category.NotCategorizedId), Currency.Eur);
+        second.Correct(new TransactionDetails(account.Id, new DateOnly(2026, 8, 15), second.ChargedAmount, Currency.Eur, second.Direction, second.Type, Counterparty: "Example second", CategoryId: Category.NotCategorizedId), Currency.Eur);
+        store.Transactions.AddRange([first, second, createTransaction(Guid.NewGuid(), Currency.Usd, TransactionDirection.Incoming, TransactionType.Income, new Money(30))]);
+        var service = new TransactionService(store, store, store, store);
+
+        var result = await service.ListAsync(new TransactionFilter(new DateOnly(2026, 8, 1), new DateOnly(2026, 8, 31), account.Id, ownerId, Category.NotCategorizedId, TransactionType.Expense, TransactionDirection.Outgoing, Currency.Eur, "Example", 2, 1, "amount", false), CancellationToken.None);
+
+        Assert.AreEqual(2, result.TotalCount);
+        Assert.AreEqual(second.Id, result.Items.Single().Id);
+    }
+
     private static Transaction createTransaction(Guid accountId, Currency currency, TransactionDirection direction, TransactionType type, Money amount) =>
         Transaction.Import(
             Guid.NewGuid(), Guid.NewGuid(), 2,

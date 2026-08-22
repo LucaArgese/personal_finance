@@ -18,7 +18,11 @@ public static class TransactionEndpoints
         transactions.MapPut("/{id:guid}/review", async (Guid id, UpdateRequest request, TransactionService service, CancellationToken token) => Results.Ok(map(await service.UpdateAsync(id, request.ToDetails(), request.AccountCurrency, request.Token(), token), service)));
         transactions.MapPost("/", async (TransactionService service) => await service.CreateDisabledAsync()).WithDescription("Disabled in V1. Manual transaction creation returns HTTP 405.");
         transactions.MapDelete("/{id:guid}", async (TransactionService service) => await service.DeleteDisabledAsync()).WithDescription("Disabled in V1. Transaction deletion returns HTTP 405.");
-        transactions.MapPost("/transfers", async (TransferRequest request, TransferService service, CancellationToken token) => Results.Ok(await service.PairAsync(request.OutgoingTransactionId, request.IncomingTransactionId, token)));
+        transactions.MapPost("/transfers", async (TransferRequest request, TransferService service, CancellationToken token) =>
+        {
+            var transfer = await service.PairAsync(request.OutgoingTransactionId, request.IncomingTransactionId, token);
+            return Results.Ok(new TransferResponse(transfer.Id, transfer.OutgoingTransactionId, transfer.IncomingTransactionId));
+        });
         transactions.MapDelete("/transfers/{id:guid}", async (Guid id, TransferService service, CancellationToken token) => { await service.UnlinkAsync(id, token); return Results.NoContent(); });
         return group;
     }
@@ -39,6 +43,7 @@ public static class TransactionEndpoints
         }
     }
     public sealed record TransferRequest(Guid OutgoingTransactionId, Guid IncomingTransactionId);
+    public sealed record TransferResponse(Guid Id, Guid OutgoingTransactionId, Guid IncomingTransactionId);
     public sealed record PageResponse(Response[] Items, int Page, int PageSize, int TotalCount);
     public sealed record Response(Guid Id, Guid ImportBatchId, int SourceRowNumber, Guid AccountId, DateOnly? EffectiveDate, decimal? ChargedAmount, Currency? ChargedCurrency, TransactionDirection? Direction, TransactionType? Type, decimal? OriginalAmount, Currency? OriginalCurrency, string? Counterparty, string? BankReference, string? Notes, Guid? CategoryId, TransactionStatus Status, string? BankTransactionId, Guid? InternalTransferId, IReadOnlyList<string> ValidationErrors, string? ConcurrencyToken);
 }

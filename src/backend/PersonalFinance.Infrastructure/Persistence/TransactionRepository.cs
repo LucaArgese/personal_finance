@@ -22,7 +22,7 @@ public sealed class TransactionRepository(CashflowDbContext context) : ITransact
 
     public async Task<PagedResult<Transaction>> ListAsync(TransactionFilter filter, CancellationToken cancellationToken)
     {
-        var query = ApplyFilter(context.Transactions.AsNoTracking(), filter);
+        var query = ApplyFilter(context.Transactions, filter);
         var total = await query.CountAsync(cancellationToken);
         query = applyOrdering(query, filter.SortBy, filter.Descending);
         var items = await query.Skip((filter.Page - 1) * filter.PageSize).Take(filter.PageSize).ToListAsync(cancellationToken);

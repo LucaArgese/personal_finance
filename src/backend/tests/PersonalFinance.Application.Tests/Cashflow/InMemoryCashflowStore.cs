@@ -83,12 +83,29 @@ internal sealed class InMemoryCashflowStore :
     public Task<PagedResult<Transaction>> ListAsync(TransactionFilter filter, CancellationToken cancellationToken)
     {
         IEnumerable<Transaction> query = Transactions;
+        if (filter.From.HasValue) query = query.Where(item => item.EffectiveDate >= filter.From);
+        if (filter.To.HasValue) query = query.Where(item => item.EffectiveDate <= filter.To);
         if (filter.AccountId.HasValue) query = query.Where(item => item.AccountId == filter.AccountId);
+        if (filter.OwnerId.HasValue) query = query.Where(item => Accounts.Any(account => account.Id == item.AccountId && account.OwnerIds.Contains(filter.OwnerId.Value)));
+        if (filter.CategoryId.HasValue) query = query.Where(item => item.CategoryId == filter.CategoryId);
         if (filter.Type.HasValue) query = query.Where(item => item.Type == filter.Type);
         if (filter.Direction.HasValue) query = query.Where(item => item.Direction == filter.Direction);
         if (filter.Currency.HasValue) query = query.Where(item => item.ChargedCurrency == filter.Currency);
-        var items = query.OrderBy(item => item.Id).Skip((filter.Page - 1) * filter.PageSize).Take(filter.PageSize).ToArray();
-        return Task.FromResult(new PagedResult<Transaction>(items, filter.Page, filter.PageSize, query.Count()));
+        if (!string.IsNullOrWhiteSpace(filter.Counterparty)) query = query.Where(item => item.Counterparty?.Contains(filter.Counterparty, StringComparison.OrdinalIgnoreCase) == true);
+        query = (filter.SortBy.ToLowerInvariant(), filter.Descending) switch
+        {
+            ("amount", false) => query.OrderBy(item => item.ChargedAmount?.Amount).ThenBy(item => item.Id),
+            ("amount", true) => query.OrderByDescending(item => item.ChargedAmount?.Amount).ThenBy(item => item.Id),
+            ("counterparty", false) => query.OrderBy(item => item.Counterparty).ThenBy(item => item.Id),
+            ("counterparty", true) => query.OrderByDescending(item => item.Counterparty).ThenBy(item => item.Id),
+            ("id", false) => query.OrderBy(item => item.Id),
+            ("id", true) => query.OrderByDescending(item => item.Id),
+            (_, false) => query.OrderBy(item => item.EffectiveDate).ThenBy(item => item.Id),
+            _ => query.OrderByDescending(item => item.EffectiveDate).ThenBy(item => item.Id)
+        };
+        var total = query.Count();
+        var items = query.Skip((filter.Page - 1) * filter.PageSize).Take(filter.PageSize).ToArray();
+        return Task.FromResult(new PagedResult<Transaction>(items, filter.Page, filter.PageSize, total));
     }
 
     public Task<Transaction?> FindByBankTransactionIdAsync(Guid accountId, string bankTransactionId, CancellationToken cancellationToken) =>
