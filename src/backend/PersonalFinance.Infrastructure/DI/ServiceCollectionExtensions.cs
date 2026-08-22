@@ -5,17 +5,25 @@ using PersonalFinance.Application.Cashflow.Ports;
 using PersonalFinance.Application.Imports.Ports;
 using PersonalFinance.Infrastructure.Imports;
 using PersonalFinance.Infrastructure;
+using PersonalFinance.Infrastructure.Configuration;
 using PersonalFinance.Infrastructure.Persistence;
+using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Configuration;
 
 namespace PersonalFinance.Infrastructure.DI;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddCashflowInfrastructure(this IServiceCollection services, string connectionString)
+    public static IServiceCollection AddCashflowInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);
-        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
-        services.AddDbContext<CashflowDbContext>(options => options.UseSqlServer(connectionString));
+        ArgumentNullException.ThrowIfNull(configuration);
+        services.AddOptions<CashflowPersistenceOptions>()
+            .Bind(configuration.GetSection(CashflowPersistenceOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddDbContext<CashflowDbContext>((provider, options) =>
+            options.UseSqlServer(provider.GetRequiredService<IOptions<CashflowPersistenceOptions>>().Value.PersonalFinance));
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IIdentifierGenerator, GuidIdentifierGenerator>();
         services.AddScoped<BankAccountRepository>();
@@ -37,11 +45,16 @@ public static class ServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddLocalImportFileStorage(this IServiceCollection services, string root)
+    public static IServiceCollection AddLocalImportFileStorage(this IServiceCollection services, IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(services);
-        ArgumentException.ThrowIfNullOrWhiteSpace(root);
-        services.AddSingleton<IImportFileStore>(new LocalImportFileStore(root));
+        ArgumentNullException.ThrowIfNull(configuration);
+        services.AddOptions<ImportFileStorageOptions>()
+            .Bind(configuration.GetSection(ImportFileStorageOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<IImportFileStore>(provider =>
+            new LocalImportFileStore(provider.GetRequiredService<IOptions<ImportFileStorageOptions>>().Value.StorageRoot));
         return services;
     }
 }

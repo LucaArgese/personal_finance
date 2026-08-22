@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using PersonalFinance.Application.DI;
 using PersonalFinance.Infrastructure.DI;
 using PersonalFinance.Infrastructure.Persistence;
@@ -29,8 +30,13 @@ internal sealed class CashflowEndToEndHarness : IAsyncDisposable
         var storageRoot = Path.Combine(Path.GetTempPath(), DirectoryPrefix + Guid.NewGuid().ToString("N"));
         var services = new ServiceCollection();
         services.AddPersonalFinanceApplication();
-        services.AddCashflowInfrastructure($"Server=.\\SQLEXP2022;Database={databaseName};Trusted_Connection=True;TrustServerCertificate=True");
-        services.AddLocalImportFileStorage(storageRoot);
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:PersonalFinance"] = $"Server=.\\SQLEXP2022;Database={databaseName};Trusted_Connection=True;TrustServerCertificate=True",
+            ["Imports:StorageRoot"] = storageRoot
+        }).Build();
+        services.AddCashflowInfrastructure(configuration);
+        services.AddLocalImportFileStorage(configuration);
         var provider = services.BuildServiceProvider(validateScopes: true);
         var harness = new CashflowEndToEndHarness(provider, databaseName, storageRoot);
         using var scope = harness.CreateScope();

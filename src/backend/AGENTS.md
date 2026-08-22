@@ -60,6 +60,16 @@ Within core projects, use capability-first folders/namespaces. A module owns its
 - Store user-visible progress/errors in application processing records, not only in Hangfire state.
 - Protect or disable the Hangfire dashboard outside development.
 
+## Configuration
+
+- Represent externally supplied settings with strongly typed options classes owned by the layer that consumes them.
+- Declare options constraints with data annotations on the options type. Bind options and activate annotation validation in that layer's DI registration extension; composition roots delegate registration and must not retrieve, unpack, or validate individual settings.
+- Validate required options at host startup with `ValidateOnStart()` so an invalid host never accepts work.
+- Keep secrets and environment-specific values, including connection strings and credentials, out of committed settings files. Supply them through environment variables, development user secrets, or the deployment platform's secret store.
+- Use committed `appsettings.json` files only for non-sensitive, portable defaults such as relative paths, limits, and feature behavior. Environment-specific files must not contain secrets.
+- Follow .NET environment-variable hierarchy naming, using double underscores such as `ConnectionStrings__PersonalFinance`.
+- Cover options binding, validation, defaults, and startup failure with tests owned by the consuming host or layer.
+
 ## Persistence and imports
 
 - Use EF Core with the selected relational provider. The initial topology is one database with module-owned schemas: `households`, `cashflow`, `investments`, `mortgages`, `imports`, plus a Hangfire-owned `jobs` schema.

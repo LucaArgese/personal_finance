@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using PersonalFinance.Domain.Cashflow;
 using PersonalFinance.Domain.Imports;
 using PersonalFinance.Infrastructure.Persistence;
@@ -42,7 +43,11 @@ public sealed class CashflowModelTests
     {
         // Scenario: either host calls the Infrastructure DI extension with its connection; a scoped context resolves with the SQL Server provider selected.
         var services = new ServiceCollection();
-        services.AddCashflowInfrastructure("Server=.\\SQLEXP2022;Database=PersonalFinance_Test_Registration;Trusted_Connection=True;TrustServerCertificate=True");
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:PersonalFinance"] = "Server=.\\SQLEXP2022;Database=PersonalFinance_Test_Registration;Trusted_Connection=True;TrustServerCertificate=True"
+        }).Build();
+        services.AddCashflowInfrastructure(configuration);
         using var provider = services.BuildServiceProvider();
         using var scope = provider.CreateScope();
 

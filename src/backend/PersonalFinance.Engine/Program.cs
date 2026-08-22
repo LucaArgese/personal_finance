@@ -9,17 +9,14 @@ using PersonalFinance.Engine.Imports;
 using PersonalFinance.Infrastructure.DI;
 
 var builder = Host.CreateApplicationBuilder(args);
-var connectionString = builder.Configuration.GetConnectionString("PersonalFinance");
-var storageRoot = builder.Configuration["Imports:StorageRoot"];
-if (string.IsNullOrWhiteSpace(connectionString)) throw new InvalidOperationException("ConnectionStrings:PersonalFinance is required.");
-if (string.IsNullOrWhiteSpace(storageRoot)) throw new InvalidOperationException("Imports:StorageRoot is required.");
-
 builder.Services.AddPersonalFinanceApplication();
-builder.Services.AddCashflowInfrastructure(connectionString);
-builder.Services.AddLocalImportFileStorage(storageRoot);
+builder.Services.AddCashflowInfrastructure(builder.Configuration);
+builder.Services.AddLocalImportFileStorage(builder.Configuration);
 builder.Services.AddScoped<IImportJobSubmitter, HangfireImportJobSubmitter>();
 builder.Services.AddScoped<IImportOutboxDispatcher, PersonalFinance.Infrastructure.Persistence.ImportOutboxDispatcher>();
-builder.Services.AddHangfire(configuration => configuration.UseSqlServerStorage(connectionString, new SqlServerStorageOptions
+builder.Services.AddHangfire((provider, configuration) => configuration.UseSqlServerStorage(
+    provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<PersonalFinance.Infrastructure.Configuration.CashflowPersistenceOptions>>().Value.PersonalFinance,
+    new SqlServerStorageOptions
 {
     SchemaName = "jobs",
     PrepareSchemaIfNecessary = true

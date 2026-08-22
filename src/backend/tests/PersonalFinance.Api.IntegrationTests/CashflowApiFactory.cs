@@ -18,8 +18,6 @@ internal sealed class CashflowApiFactory : WebApplicationFactory<Program>
 
     public CashflowApiFactory()
     {
-        Environment.SetEnvironmentVariable("ConnectionStrings__PersonalFinance", $"Server=.\\SQLEXP2022;Database={databaseName};Trusted_Connection=True;TrustServerCertificate=True");
-        Environment.SetEnvironmentVariable("Imports__StorageRoot", storageRoot);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -49,8 +47,6 @@ internal sealed class CashflowApiFactory : WebApplicationFactory<Program>
             scope.ServiceProvider.GetRequiredService<CashflowDbContext>().Database.EnsureDeleted();
             if (Directory.Exists(storageRoot) && Path.GetFileName(storageRoot).StartsWith("PersonalFinance_ApiTest_", StringComparison.Ordinal)) Directory.Delete(storageRoot, true);
         }
-        Environment.SetEnvironmentVariable("ConnectionStrings__PersonalFinance", null);
-        Environment.SetEnvironmentVariable("Imports__StorageRoot", null);
         base.Dispose(disposing);
     }
 }

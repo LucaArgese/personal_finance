@@ -1,26 +1,19 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Http.Features;
 using PersonalFinance.Api.Cashflow;
+using PersonalFinance.Api.DI;
 using PersonalFinance.Application.Cashflow;
 using PersonalFinance.Application.DI;
 using PersonalFinance.Domain.Cashflow;
 using PersonalFinance.Infrastructure.DI;
 
 var builder = WebApplication.CreateBuilder(args);
-var connectionString = builder.Configuration.GetConnectionString("PersonalFinance");
-var storageRoot = builder.Configuration["Imports:StorageRoot"];
-var maxUploadBytes = builder.Configuration.GetValue<long?>("Imports:MaxUploadBytes") ?? 10 * 1024 * 1024;
-if (string.IsNullOrWhiteSpace(connectionString)) throw new InvalidOperationException("ConnectionStrings:PersonalFinance is required.");
-if (string.IsNullOrWhiteSpace(storageRoot)) throw new InvalidOperationException("Imports:StorageRoot is required.");
-if (maxUploadBytes is < 1 or > 100 * 1024 * 1024) throw new InvalidOperationException("Imports:MaxUploadBytes must be between 1 byte and 100 MiB.");
-
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
-builder.Services.Configure<FormOptions>(options => options.MultipartBodyLengthLimit = maxUploadBytes);
+builder.Services.AddApiConfiguration(builder.Configuration);
 builder.Services.AddPersonalFinanceApplication();
-builder.Services.AddCashflowInfrastructure(connectionString);
-builder.Services.AddLocalImportFileStorage(storageRoot);
+builder.Services.AddCashflowInfrastructure(builder.Configuration);
+builder.Services.AddLocalImportFileStorage(builder.Configuration);
 var app = builder.Build();
 app.MapOpenApi();
 app.UseExceptionHandler(handler => handler.Run(async context =>

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using PersonalFinance.Application.Cashflow;
 using PersonalFinance.Application.DI;
 using PersonalFinance.Application.Imports;
@@ -66,8 +67,13 @@ public sealed class ImportJobExecutionTests
             var root = Path.Combine(Path.GetTempPath(), "PersonalFinance_EngineTest_" + Guid.NewGuid().ToString("N"));
             var services = new ServiceCollection();
             services.AddPersonalFinanceApplication();
-            services.AddCashflowInfrastructure($"Server=.\\SQLEXP2022;Database={databaseName};Trusted_Connection=True;TrustServerCertificate=True");
-            services.AddLocalImportFileStorage(root);
+            var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:PersonalFinance"] = $"Server=.\\SQLEXP2022;Database={databaseName};Trusted_Connection=True;TrustServerCertificate=True",
+                ["Imports:StorageRoot"] = root
+            }).Build();
+            services.AddCashflowInfrastructure(configuration);
+            services.AddLocalImportFileStorage(configuration);
             services.AddScoped<ImportJob>();
             var provider = services.BuildServiceProvider(validateScopes: true);
             using var scope = provider.CreateScope();
