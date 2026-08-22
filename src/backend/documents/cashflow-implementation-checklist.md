@@ -252,7 +252,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Persist the queued batch and transactional outbox entry atomically.
 - [ ] Return the stable batch ID and status-resource location to the API.
 - [x] Compensate safely if file persistence succeeds but durable batch creation fails.
-- [x] Add application tests for accepted uploads, supported account-bank selection, missing accounts, invalid input, and partial-failure cleanup. Unsupported enum values are rejected at transport deserialization.
+- [x] Add application tests for accepted uploads, supported account-bank selection, missing accounts, invalid input, and partial-failure cleanup. Undefined bank values are also rejected by the account domain invariant.
 
 ### 3.3 Process-import use case
 

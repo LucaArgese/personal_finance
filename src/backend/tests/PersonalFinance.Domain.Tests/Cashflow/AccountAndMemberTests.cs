@@ -46,4 +46,14 @@ public sealed class AccountAndMemberTests
         Assert.AreEqual("Luca", member.DisplayName);
         Assert.ThrowsExactly<DomainRuleException>(() => member.EnsureCanDelete(true));
     }
+
+    [TestMethod]
+    public void AccountRejectsUnsupportedBankProviderValues()
+    {
+        // Scenario: a non-HTTP caller supplies an undefined enum value; account creation rejects it so only the three supported providers reach imports or persistence.
+        var unsupported = (BankProvider)999;
+
+        Assert.ThrowsExactly<DomainRuleException>(() =>
+            BankAccount.Create(Guid.NewGuid(), unsupported, new Iban("NL91ABNA0417164300"), Currency.Eur, [Guid.NewGuid()]));
+    }
 }

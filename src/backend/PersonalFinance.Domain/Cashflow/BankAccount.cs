@@ -11,6 +11,8 @@ public sealed class BankAccount
             throw new DomainRuleException("Bank account ID cannot be empty.");
         }
 
+        ensureSupported(bank);
+
         Id = id;
         Bank = bank;
         Iban = iban;
@@ -66,6 +68,7 @@ public sealed class BankAccount
     public void ChangeIdentity(BankProvider bank, Iban iban)
     {
         ArgumentNullException.ThrowIfNull(iban);
+        ensureSupported(bank);
         Bank = bank;
         Iban = iban;
     }
@@ -106,6 +109,14 @@ public sealed class BankAccount
         if (ownerIds.Count == 0)
         {
             throw new DomainRuleException("A bank account must have at least one owner.");
+        }
+    }
+
+    private static void ensureSupported(BankProvider bank)
+    {
+        if (!Enum.IsDefined(bank))
+        {
+            throw new DomainRuleException("The bank provider is not supported.");
         }
     }
 }
