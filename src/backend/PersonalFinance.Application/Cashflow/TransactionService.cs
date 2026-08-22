@@ -20,8 +20,17 @@ public sealed class TransactionService(
     }
 
     public async Task<Transaction> UpdateAsync(Guid id, TransactionDetails details, Currency accountCurrency, CancellationToken cancellationToken)
+        => await updateAsync(id, details, accountCurrency, null, cancellationToken);
+
+    public async Task<Transaction> UpdateAsync(Guid id, TransactionDetails details, Currency accountCurrency, byte[] expectedConcurrencyToken, CancellationToken cancellationToken)
+        => await updateAsync(id, details, accountCurrency, expectedConcurrencyToken, cancellationToken);
+
+    public byte[] GetConcurrencyToken(Transaction transaction) => transactions.GetConcurrencyToken(transaction);
+
+    private async Task<Transaction> updateAsync(Guid id, TransactionDetails details, Currency accountCurrency, byte[]? expectedConcurrencyToken, CancellationToken cancellationToken)
     {
         var transaction = await GetAsync(id, cancellationToken);
+        if (expectedConcurrencyToken is not null) transactions.SetExpectedConcurrencyToken(transaction, expectedConcurrencyToken);
         var account = await accounts.GetAsync(details.AccountId, cancellationToken)
             ?? throw new ApplicationRuleException(ApplicationErrorCode.Validation, "The selected bank account does not exist.");
 

@@ -48,6 +48,7 @@ app.UseExceptionHandler(handler => handler.Run(async context =>
 }));
 
 var cashflow = app.MapGroup("/api/v1/cashflow");
+cashflow.WithDescription("Cash Flow V1 household-finance operation. Refer to response status and problem-details metadata for supported outcomes.");
 cashflow.MapFamilyMemberEndpoints();
 cashflow.MapBankAccountEndpoints();
 cashflow.MapCategoryEndpoints();

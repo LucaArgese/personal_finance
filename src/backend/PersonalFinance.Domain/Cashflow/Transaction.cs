@@ -125,6 +125,14 @@ public sealed class Transaction
         CategoryId = categoryId;
     }
 
+    public void RestoreValidationErrors(IEnumerable<string> errors)
+    {
+        ArgumentNullException.ThrowIfNull(errors);
+        if (Status != TransactionStatus.NeedsReview) throw new DomainRuleException("Only review transactions can restore validation errors.");
+        validationErrors.Clear();
+        validationErrors.AddRange(errors.Where(error => !string.IsNullOrWhiteSpace(error)).Select(error => error.Trim()));
+    }
+
     internal void AttachTransfer(Guid transferId)
     {
         if (InternalTransferId.HasValue)

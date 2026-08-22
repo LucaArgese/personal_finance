@@ -9,9 +9,9 @@ Complete tasks in dependency order unless a task explicitly has no dependency. E
 ## Resume status
 
 - Saved on 2026-08-22 before restarting Codex from the repository parent folder.
-- Latest completed slice: executable V1 Cash Flow API with management, transaction/transfer, import, and reporting routes plus in-process SQL Server integration coverage.
-- Next implementation slice: close remaining application/reporting concurrency coverage, expand API scenario coverage, then complete end-to-end verification.
-- Verification at save point: the API integration suite has 5 passing tests; full-solution verification follows this checklist update.
+- Latest completed slice: end-to-end opaque transaction concurrency tokens plus durable review-error persistence and promotion cleanup.
+- Next implementation slice: expand Engine/API scenarios and implement the critical end-to-end import matrix.
+- Verification at save point: application, infrastructure, and API suites pass after the concurrency and review-state changes; full-solution verification follows this checklist update.
 - Local `.codex`, `.vs`, and `PersonalFinance.Api/Properties` artifacts are intentionally excluded from commits.
 
 ## Architectural boundaries
@@ -103,19 +103,19 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Require at least one owner for an active account.
 - [x] Prevent duplicate owners on an account.
 - [x] Express the rule that members with account ownership cannot be deleted.
-- [ ] Express the rule that accounts with transactions or import history cannot be deleted through application-level policies backed by database constraints where applicable.
+- [x] Express the rule that accounts with transactions or import history cannot be deleted through application-level policies backed by database constraints where applicable.
 - [x] Add domain unit tests for personal ownership, joint ownership, duplicate owners, missing owners, and identity normalization.
 
 ### 1.3 Categories
 
 - [x] Implement categories with stable ID, name, active/system flags, and optional parent.
 - [x] Enforce a maximum of two levels total: parent and child.
-- [ ] Prevent self-parenting, cycles, and assigning a child beneath another child.
+- [x] Prevent self-parenting, cycles, and assigning a child beneath another child.
 - [x] Allow transactions to use either a parent or child category.
 - [x] Model `Not Categorized` as a protected system category.
 - [x] Prevent renaming, moving, deactivating, or deleting the protected category.
 - [x] Prevent deactivation or deletion of a category while transactions reference it.
-- [ ] Define category-name uniqueness and normalization rules within the appropriate hierarchy scope.
+- [x] Define category-name uniqueness and normalization rules within the appropriate hierarchy scope.
 - [x] Add domain unit tests for hierarchy depth, protected-category behavior, activation, and naming rules. Cross-record cycle prevention remains covered by the open Application item above.
 
 ### 1.4 Transactions
@@ -164,8 +164,8 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Ensure transfers do not contribute to income, expense, or net-cash-flow totals.
 - [x] Ensure `NeedsReview` transactions do not affect balances or reports.
 - [x] Ensure valid `Not Categorized` transactions do affect reports.
-- [ ] Implement category roll-up semantics so parent totals include direct and child assignments.
-- [ ] Keep totals separated by charged currency.
+- [x] Implement category roll-up semantics so parent totals include direct and child assignments.
+- [x] Keep totals separated by charged currency.
 - [x] Add domain tests covering all calculation and exclusion rules implemented in the framework-free model.
 
 ## 2. Application contracts and use cases
@@ -195,8 +195,8 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Enforce bank-plus-normalized-IBAN uniqueness.
 - [x] Prevent balance-currency changes that would invalidate imported transactions.
 - [x] Reject deletion while transactions or import history exist.
-- [ ] Return derived account balance separately per account currency.
-- [ ] Add application tests for personal and joint accounts, uniqueness, ownership changes, protected deletion, and balance retrieval.
+- [x] Return derived account balance separately per account currency.
+- [x] Add application tests for personal and joint accounts, uniqueness, ownership changes, protected deletion, and balance retrieval.
 
 ### 2.4 Category use cases
 
@@ -209,7 +209,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 ### 2.5 Transaction use cases
 
 - [x] Implement get-by-ID and paginated list use cases.
-- [ ] Implement transaction update with full financial-field correction and optimistic-concurrency handling.
+- [x] Implement transaction update with full financial-field correction and optimistic-concurrency handling.
 - [x] Implement promotion from `NeedsReview` to `Valid` with complete validation.
 - [x] Implement category assignment and notes updates through the same invariant-safe model.
 - [x] Define create and delete application operations for the full CRUD-shaped API, but make them return a deliberate V1-disabled outcome.
@@ -230,15 +230,15 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 ### 2.7 Reporting use cases
 
-- [ ] Implement account-balance queries based on valid movements and available balance checkpoints.
-- [ ] Implement income, expense, and net-cash-flow reports.
-- [ ] Implement category totals with parent roll-up.
-- [ ] Support grouping by calendar day, month, and year.
-- [ ] Apply date range, account, owner, category, type, direction, currency, and counterparty filters where meaningful.
-- [ ] Return separate totals by currency and never silently convert EUR and USD.
-- [ ] Include valid `Not Categorized` transactions.
-- [ ] Exclude transfers and `NeedsReview` transactions from income and expense totals.
-- [ ] Add application tests for every grouping, filter, ownership rule, category roll-up, exclusion, and multi-currency behavior.
+- [x] Implement account-balance queries based on valid movements and available balance checkpoints.
+- [x] Implement income, expense, and net-cash-flow reports.
+- [x] Implement category totals with parent roll-up.
+- [x] Support grouping by calendar day, month, and year.
+- [x] Apply date range, account, owner, category, type, direction, currency, and counterparty filters where meaningful.
+- [x] Return separate totals by currency and never silently convert EUR and USD.
+- [x] Include valid `Not Categorized` transactions.
+- [x] Exclude transfers and `NeedsReview` transactions from income and expense totals.
+- [x] Add application tests for every grouping, filter, ownership rule, category roll-up, exclusion, and multi-currency behavior.
 
 ## 3. Import application workflow
 
@@ -395,7 +395,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Use `202 Accepted` plus a status URI for queued imports.
 - [x] Define pagination request limits and response metadata.
 - [x] Define sortable and filterable fields explicitly rather than accepting arbitrary property names.
-- [ ] Add OpenAPI descriptions for all endpoints and disabled V1 operations.
+- [x] Add OpenAPI descriptions for all endpoints and disabled V1 operations.
 
 ### 5.3 Family-member endpoints
 
@@ -421,7 +421,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 ### 5.6 Transaction and transfer endpoints
 
 - [x] Add get and paginated/filterable/sortable list endpoints.
-- [ ] Add update and review-promotion endpoints with concurrency handling.
+- [x] Add update and review-promotion endpoints with concurrency handling.
 - [x] Add create and delete routes that clearly return the chosen V1-disabled response.
 - [x] Add manual transfer-pair and unpair/correction endpoints.
 - [x] Ensure response models expose original and charged monetary values without ambiguity.

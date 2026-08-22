@@ -110,6 +110,16 @@ internal sealed class InMemoryCashflowStore :
         return Task.FromResult<IReadOnlyList<Transaction>>(candidates);
     }
 
+    public byte[] GetConcurrencyToken(Transaction transaction) => BitConverter.GetBytes(transaction.Id.GetHashCode());
+
+    public void SetExpectedConcurrencyToken(Transaction transaction, byte[] expectedToken)
+    {
+        if (!GetConcurrencyToken(transaction).SequenceEqual(expectedToken))
+        {
+            throw new ApplicationRuleException(ApplicationErrorCode.Concurrency, "The record changed after it was loaded. Reload it and retry.");
+        }
+    }
+
     public Task AddAsync(InternalTransfer transfer, CancellationToken cancellationToken)
     {
         Transfers.Add(transfer);

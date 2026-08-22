@@ -218,6 +218,10 @@ public sealed class ProcessImportServiceTests
         public Task<IReadOnlyList<Transaction>> FindTransferCandidatesAsync(Transaction transaction, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<Transaction>>([]);
 
+        public byte[] GetConcurrencyToken(Transaction transaction) => [];
+
+        public void SetExpectedConcurrencyToken(Transaction transaction, byte[] expectedToken) => throw new NotSupportedException();
+
         public Task<string> SaveAsync(Stream content, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Stream> OpenReadAsync(string storageReference, CancellationToken cancellationToken) => Task.FromResult<Stream>(new MemoryStream("csv"u8.ToArray()));
         public Task DeleteAsync(string storageReference, CancellationToken cancellationToken)

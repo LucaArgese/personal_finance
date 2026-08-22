@@ -11,4 +11,6 @@ public interface ITransactionRepository
     Task<Transaction?> FindByBankTransactionIdAsync(Guid accountId, string bankTransactionId, CancellationToken cancellationToken);
     Task<bool> FingerprintExistsAsync(Guid accountId, string fingerprint, int version, CancellationToken cancellationToken);
     Task<IReadOnlyList<Transaction>> FindTransferCandidatesAsync(Transaction transaction, CancellationToken cancellationToken);
+    byte[] GetConcurrencyToken(Transaction transaction);
+    void SetExpectedConcurrencyToken(Transaction transaction, byte[] expectedToken);
 }

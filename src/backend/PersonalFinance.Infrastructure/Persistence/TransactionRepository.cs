@@ -7,9 +7,18 @@ namespace PersonalFinance.Infrastructure.Persistence;
 
 public sealed class TransactionRepository(CashflowDbContext context) : ITransactionRepository
 {
-    public Task AddAsync(Transaction transaction, CancellationToken cancellationToken) => context.Transactions.AddAsync(transaction, cancellationToken).AsTask();
+    public async Task AddAsync(Transaction transaction, CancellationToken cancellationToken)
+    {
+        await context.Transactions.AddAsync(transaction, cancellationToken);
+        await addErrors(transaction, cancellationToken);
+    }
 
-    public Task<Transaction?> GetAsync(Guid id, CancellationToken cancellationToken) => context.Transactions.SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+    public async Task<Transaction?> GetAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var transaction = await context.Transactions.SingleOrDefaultAsync(item => item.Id == id, cancellationToken);
+        if (transaction is not null) await hydrateErrors(transaction, cancellationToken);
+        return transaction;
+    }
 
     public async Task<PagedResult<Transaction>> ListAsync(TransactionFilter filter, CancellationToken cancellationToken)
     {
@@ -17,6 +26,7 @@ public sealed class TransactionRepository(CashflowDbContext context) : ITransact
         var total = await query.CountAsync(cancellationToken);
         query = applyOrdering(query, filter.SortBy, filter.Descending);
         var items = await query.Skip((filter.Page - 1) * filter.PageSize).Take(filter.PageSize).ToListAsync(cancellationToken);
+        foreach (var item in items) await hydrateErrors(item, cancellationToken);
         return new PagedResult<Transaction>(items, filter.Page, filter.PageSize, total);
     }
 
@@ -34,6 +44,40 @@ public sealed class TransactionRepository(CashflowDbContext context) : ITransact
             .Where(item => item.Id != transaction.Id && item.AccountId != transaction.AccountId && item.EffectiveDate == transaction.EffectiveDate && item.ChargedAmount == transaction.ChargedAmount && item.ChargedCurrency == transaction.ChargedCurrency && item.Direction == opposite && item.Status == TransactionStatus.Valid && item.InternalTransferId == null)
             .OrderBy(item => item.Id)
             .ToListAsync(cancellationToken);
+    }
+
+    public byte[] GetConcurrencyToken(Transaction transaction) =>
+        (byte[])context.Entry(transaction).Property("Version").CurrentValue!;
+
+    public void SetExpectedConcurrencyToken(Transaction transaction, byte[] expectedToken)
+    {
+        ArgumentNullException.ThrowIfNull(expectedToken);
+        context.Entry(transaction).Property("Version").OriginalValue = expectedToken;
+    }
+
+    internal async Task SynchronizeValidationErrorsAsync(CancellationToken cancellationToken)
+    {
+        foreach (var transaction in context.ChangeTracker.Entries<Transaction>().Where(entry => entry.State is not EntityState.Added and not EntityState.Deleted).Select(entry => entry.Entity).ToArray())
+        {
+            var existing = await context.TransactionValidationErrors.Where(error => error.TransactionId == transaction.Id).ToListAsync(cancellationToken);
+            context.TransactionValidationErrors.RemoveRange(existing);
+            await addErrors(transaction, cancellationToken);
+        }
+    }
+
+    private async Task hydrateErrors(Transaction transaction, CancellationToken cancellationToken)
+    {
+        if (transaction.Status != TransactionStatus.NeedsReview || transaction.ValidationErrors.Count > 0) return;
+        var errors = await context.TransactionValidationErrors.AsNoTracking().Where(error => error.TransactionId == transaction.Id).OrderBy(error => error.Sequence).Select(error => error.Message).ToListAsync(cancellationToken);
+        transaction.RestoreValidationErrors(errors);
+    }
+
+    private async Task addErrors(Transaction transaction, CancellationToken cancellationToken)
+    {
+        for (var index = 0; index < transaction.ValidationErrors.Count; index++)
+        {
+            await context.TransactionValidationErrors.AddAsync(new TransactionValidationErrorRecord { TransactionId = transaction.Id, Sequence = index + 1, Message = transaction.ValidationErrors[index] }, cancellationToken);
+        }
     }
 
     internal IQueryable<Transaction> ApplyFilter(IQueryable<Transaction> query, TransactionFilter filter)

@@ -22,6 +22,25 @@ public sealed class TransactionAndTransferServiceTests
 
         Assert.AreEqual(TransactionStatus.Valid, transaction.Status);
         Assert.AreEqual(Category.NotCategorizedId, transaction.CategoryId);
+        Assert.IsNull(transaction.RawCsvRow);
+    }
+
+    [TestMethod]
+    public async Task TransactionCorrectionRequiresCurrentOpaqueConcurrencyToken()
+    {
+        // Scenario: a client submits a stale opaque token with a complete financial correction; the application reports concurrency and leaves the transaction unchanged.
+        var store = new InMemoryCashflowStore();
+        var account = BankAccount.Create(Guid.NewGuid(), BankProvider.AbnAmro, new Iban("NL91ABNA0417164300"), Currency.Eur, [Guid.NewGuid()]);
+        store.Accounts.Add(account);
+        var transaction = createTransaction(account.Id, Currency.Eur, TransactionDirection.Outgoing, TransactionType.Expense, new Money(10));
+        store.Transactions.Add(transaction);
+        var service = new TransactionService(store, store, store, store);
+        var details = new TransactionDetails(account.Id, transaction.EffectiveDate, new Money(20), Currency.Eur, transaction.Direction, transaction.Type);
+
+        var exception = await Assert.ThrowsExactlyAsync<ApplicationRuleException>(() => service.UpdateAsync(transaction.Id, details, Currency.Eur, [0, 1, 2], CancellationToken.None));
+
+        Assert.AreEqual(ApplicationErrorCode.Concurrency, exception.Code);
+        Assert.AreEqual(10m, transaction.ChargedAmount!.Value.Amount);
     }
 
     [TestMethod]

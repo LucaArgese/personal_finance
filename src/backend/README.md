@@ -27,6 +27,8 @@ For local development, supply configuration through environment variables or use
 
 `PersonalFinance.Api` is an executable minimal API rooted at `/api/v1/cashflow`. It exposes family-member, bank-account, category, transaction/transfer, import-status, and reporting resources. Queued uploads return `202 Accepted` and their status URI; manual transaction creation/deletion returns `405`. Errors use problem details with a stable `code` extension. OpenAPI JSON is available at `/openapi/v1.json`.
 
+Transaction reads expose an opaque base64 concurrency token. Correction and review-promotion requests must return that token; stale row versions map to HTTP 409. Review validation messages are stored in normalized SQL rows, rehydrated by transaction queries, and removed durably when a successful correction promotes the transaction to valid.
+
 The API requires `ConnectionStrings:PersonalFinance` and `Imports:StorageRoot`; `Imports:MaxUploadBytes` is optional, defaults to 10 MiB, and must be between 1 byte and 100 MiB. The API registers only durable outbox creation and does not run a Hangfire server. Authentication and authorization are intentionally absent in V1, so both hosts must remain on a trusted internal network and must not be exposed directly to an untrusted network.
 
 ### SQL Server Express migrations

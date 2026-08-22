@@ -4,13 +4,14 @@ using PersonalFinance.Application.Cashflow;
 
 namespace PersonalFinance.Infrastructure.Persistence;
 
-public sealed class EfUnitOfWork(CashflowDbContext context, BankAccountRepository accounts) : IUnitOfWork
+public sealed class EfUnitOfWork(CashflowDbContext context, BankAccountRepository accounts, TransactionRepository transactions) : IUnitOfWork
 {
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         try
         {
             await accounts.SynchronizeOwnersAsync(cancellationToken);
+            await transactions.SynchronizeValidationErrorsAsync(cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateConcurrencyException)
