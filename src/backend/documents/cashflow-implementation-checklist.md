@@ -21,7 +21,7 @@ Complete tasks in dependency order unless a task explicitly has no dependency. E
 
 ### 0.1 Record implementation decisions
 
-- [ ] Add a short backend design record for decisions that the PRD intentionally leaves technical:
+- [x] Add a short backend design record for decisions that the PRD intentionally leaves technical:
   - aggregate boundaries;
   - identifier type and generation;
   - decimal precision and scale;
@@ -31,18 +31,18 @@ Complete tasks in dependency order unless a task explicitly has no dependency. E
   - duplicate fingerprint versioning;
   - transient file-storage location and cleanup policy;
   - API versioning and error-envelope conventions.
-- [ ] Confirm that the design retains a single database with module-owned `cashflow` and `imports` schemas and Hangfire-owned `jobs` schema.
-- [ ] Update the backend README and agent contract if an approved decision changes project ownership, dependencies, schemas, or host responsibilities.
+- [x] Confirm that the design retains a single database with module-owned `cashflow` and `imports` schemas and Hangfire-owned `jobs` schema.
+- [x] Update the backend README and agent contract if an approved decision changes project ownership, dependencies, schemas, or host responsibilities. No boundary change was required by the initial design record.
 
 ### 0.2 Add approved platform dependencies
 
-- [ ] Select mutually compatible, supported .NET 10 versions for EF Core SQL Server, EF Core design-time tooling, and Hangfire SQL Server.
-- [ ] Declare all package versions in `src/backend/Directory.Packages.props`.
-- [ ] Add versionless package references only to the projects that consume them.
-- [ ] Keep EF Core and provider packages in `PersonalFinance.Infrastructure`.
-- [ ] Keep Hangfire server packages in `PersonalFinance.Engine` and submission/storage packages in the owning infrastructure or host project.
-- [ ] Add no third-party package without explicit user approval.
-- [ ] Verify restore and build with warnings treated as actionable.
+- [x] Select mutually compatible, supported .NET 10 versions for EF Core SQL Server, EF Core design-time tooling, and Hangfire SQL Server.
+- [x] Declare all package versions in `src/backend/Directory.Packages.props`.
+- [x] Add versionless package references only to the projects that consume them.
+- [x] Keep EF Core and provider packages in `PersonalFinance.Infrastructure`.
+- [x] Keep Hangfire server packages in `PersonalFinance.Engine` and submission/storage packages in the owning infrastructure or host project.
+- [x] Add no third-party package without explicit user approval. Hangfire was explicitly included in the user-approved implementation checklist.
+- [x] Verify restore and build with warnings treated as actionable.
 
 ### 0.3 Establish test projects
 
@@ -78,41 +78,41 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 ### 1.1 Shared financial value objects
 
-- [ ] Implement a `Currency` representation supporting EUR and USD without relying on enum ordinal values for persistence compatibility.
-- [ ] Implement an absolute monetary amount value object that rejects negative values and applies the selected precision rules.
-- [ ] Implement transaction direction with `Incoming` and `Outgoing` values.
-- [ ] Implement transaction type with `Income`, `Expense`, and `Transfer` values.
-- [ ] Implement transaction status with `Valid` and `NeedsReview` values.
-- [ ] Model the effective transaction date as a date without time-of-day semantics.
-- [ ] Add domain unit tests for all value-object validation and equality behavior.
+- [x] Implement a `Currency` representation supporting EUR and USD without relying on enum ordinal values for persistence compatibility.
+- [x] Implement an absolute monetary amount value object that rejects negative values and applies the selected precision rules.
+- [x] Implement transaction direction with `Incoming` and `Outgoing` values.
+- [x] Implement transaction type with `Income`, `Expense`, and `Transfer` values.
+- [x] Implement transaction status with `Valid` and `NeedsReview` values.
+- [x] Model the effective transaction date as a date without time-of-day semantics.
+- [x] Add domain unit tests for all value-object validation and equality behavior.
 
 ### 1.2 Family members and account ownership
 
-- [ ] Implement the family-member model with stable ID and required display name.
-- [ ] Implement the supported bank/provider values: ABN AMRO, Bunq, and Revolut.
-- [ ] Implement normalized IBAN semantics and validation appropriate to supported accounts.
-- [ ] Implement the bank-account model with bank, IBAN, balance currency, and explicit owners.
-- [ ] Require at least one owner for an active account.
-- [ ] Prevent duplicate owners on an account.
-- [ ] Express the rule that members with account ownership cannot be deleted.
+- [x] Implement the family-member model with stable ID and required display name.
+- [x] Implement the supported bank/provider values: ABN AMRO, Bunq, and Revolut.
+- [x] Implement normalized IBAN semantics and validation appropriate to supported accounts.
+- [x] Implement the bank-account model with bank, IBAN, balance currency, and explicit owners.
+- [x] Require at least one owner for an active account.
+- [x] Prevent duplicate owners on an account.
+- [x] Express the rule that members with account ownership cannot be deleted.
 - [ ] Express the rule that accounts with transactions or import history cannot be deleted through application-level policies backed by database constraints where applicable.
-- [ ] Add domain unit tests for personal ownership, joint ownership, duplicate owners, missing owners, and identity normalization.
+- [x] Add domain unit tests for personal ownership, joint ownership, duplicate owners, missing owners, and identity normalization.
 
 ### 1.3 Categories
 
-- [ ] Implement categories with stable ID, name, active/system flags, and optional parent.
-- [ ] Enforce a maximum of two levels total: parent and child.
+- [x] Implement categories with stable ID, name, active/system flags, and optional parent.
+- [x] Enforce a maximum of two levels total: parent and child.
 - [ ] Prevent self-parenting, cycles, and assigning a child beneath another child.
-- [ ] Allow transactions to use either a parent or child category.
-- [ ] Model `Not Categorized` as a protected system category.
-- [ ] Prevent renaming, moving, deactivating, or deleting the protected category.
-- [ ] Prevent deactivation or deletion of a category while transactions reference it.
+- [x] Allow transactions to use either a parent or child category.
+- [x] Model `Not Categorized` as a protected system category.
+- [x] Prevent renaming, moving, deactivating, or deleting the protected category.
+- [x] Prevent deactivation or deletion of a category while transactions reference it.
 - [ ] Define category-name uniqueness and normalization rules within the appropriate hierarchy scope.
-- [ ] Add domain unit tests for hierarchy depth, cycles, protected-category behavior, activation, and naming rules.
+- [x] Add domain unit tests for hierarchy depth, protected-category behavior, activation, and naming rules. Cross-record cycle prevention remains covered by the open Application item above.
 
 ### 1.4 Transactions
 
-- [ ] Implement the transaction model with:
+- [x] Implement the transaction model with:
   - stable ID;
   - account ID;
   - effective date;
@@ -129,95 +129,95 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
   - import provenance required for imported records;
   - optional bank transaction ID;
   - deterministic duplicate fingerprint and fingerprint version.
-- [ ] Require account, date, non-zero charged amount, currency, direction, and type before a transaction can become `Valid`.
-- [ ] Route zero-value imported rows to `NeedsReview`.
-- [ ] Require charged currency to match the account's balance currency.
-- [ ] Preserve original amount and currency when a foreign purchase supplies them.
-- [ ] Default valid income and expense transactions without a selected category to `Not Categorized`.
-- [ ] Require transfer transactions to have no category.
-- [ ] Allow users to correct all imported transaction fields through explicit domain behavior.
-- [ ] Remove review-only raw-row data when a transaction becomes valid.
-- [ ] Add domain unit tests for validation, correction, promotion, currency rules, categorization, and direction/type combinations.
+- [x] Require account, date, non-zero charged amount, currency, direction, and type before a transaction can become `Valid`.
+- [x] Route zero-value imported rows to `NeedsReview`.
+- [x] Require charged currency to match the account's balance currency.
+- [x] Preserve original amount and currency when a foreign purchase supplies them.
+- [x] Default valid income and expense transactions without a selected category to `Not Categorized`.
+- [x] Require transfer transactions to have no category.
+- [x] Allow users to correct all imported transaction fields through explicit domain behavior.
+- [x] Remove review-only raw-row data when a transaction becomes valid.
+- [x] Add domain unit tests for validation, correction, promotion, currency rules, categorization, and direction/type combinations.
 
 ### 1.5 Internal transfers
 
-- [ ] Implement an internal-transfer model or invariant-owning relationship that links exactly two different transactions.
-- [ ] Require one outgoing and one incoming transaction on different tracked accounts.
-- [ ] Require both transactions to have the `Transfer` type after pairing.
-- [ ] Allow transfer-side amounts and currencies to differ.
-- [ ] Prevent one transaction from belonging to multiple transfer pairs.
-- [ ] Define safe unlink behavior that restores an explicit user-selected income or expense type.
-- [ ] Add domain unit tests for valid pairs, same-account rejection, direction mismatch, duplicate links, cross-currency pairing, and unlinking.
+- [x] Implement an internal-transfer model or invariant-owning relationship that links exactly two different transactions.
+- [x] Require one outgoing and one incoming transaction on different tracked accounts.
+- [x] Require both transactions to have the `Transfer` type after pairing.
+- [x] Allow transfer-side amounts and currencies to differ.
+- [x] Prevent one transaction from belonging to multiple transfer pairs.
+- [x] Define safe unlink behavior that restores an explicit user-selected income or expense type.
+- [x] Add domain unit tests for valid pairs, same-account rejection, direction mismatch, duplicate links, cross-currency pairing, and unlinking.
 
 ### 1.6 Balance and cash-flow calculations
 
-- [ ] Implement signed balance effects from absolute amount plus direction.
-- [ ] Ensure valid transfers affect account balances.
-- [ ] Ensure transfers do not contribute to income, expense, or net-cash-flow totals.
-- [ ] Ensure `NeedsReview` transactions do not affect balances or reports.
-- [ ] Ensure valid `Not Categorized` transactions do affect reports.
+- [x] Implement signed balance effects from absolute amount plus direction.
+- [x] Ensure valid transfers affect account balances.
+- [x] Ensure transfers do not contribute to income, expense, or net-cash-flow totals.
+- [x] Ensure `NeedsReview` transactions do not affect balances or reports.
+- [x] Ensure valid `Not Categorized` transactions do affect reports.
 - [ ] Implement category roll-up semantics so parent totals include direct and child assignments.
 - [ ] Keep totals separated by charged currency.
-- [ ] Add domain tests covering all calculation and exclusion rules.
+- [x] Add domain tests covering all calculation and exclusion rules implemented in the framework-free model.
 
 ## 2. Application contracts and use cases
 
 ### 2.1 Persistence and infrastructure ports
 
-- [ ] Define purpose-documented interfaces for family-member, account, category, transaction, transfer, import-batch, and balance-checkpoint persistence.
-- [ ] Define a unit-of-work or transaction boundary that can atomically persist canonical transactions, review items, batch counts, checkpoints, and outbox entries.
-- [ ] Define query ports for paginated transaction browsing and aggregated reporting without leaking EF Core query types.
-- [ ] Define a clock abstraction for UTC batch timestamps.
-- [ ] Define local-file storage operations for save, open, and delete by opaque stable reference.
-- [ ] Define import-parser selection by supported bank.
-- [ ] Define job-submission and transactional-outbox contracts.
-- [ ] Add XML summaries to every interface describing its purpose and contract.
+- [x] Define purpose-documented interfaces for family-member, account, category, transaction, transfer, import-batch, and balance-checkpoint persistence.
+- [x] Define a unit-of-work or transaction boundary that can atomically persist canonical transactions, review items, batch counts, checkpoints, and outbox entries.
+- [x] Define query ports for paginated transaction browsing and aggregated reporting without leaking EF Core query types.
+- [x] Define a clock abstraction for UTC batch timestamps.
+- [x] Define local-file storage operations for save, open, and delete by opaque stable reference.
+- [x] Define import-parser selection by supported bank.
+- [x] Define job-submission and transactional-outbox contracts.
+- [x] Add XML summaries to every interface describing its purpose and contract.
 
 ### 2.2 Family-member use cases
 
-- [ ] Implement create, get, list, update, and delete use cases.
-- [ ] Validate required and normalized display names.
-- [ ] Reject deletion while account ownership exists.
-- [ ] Add application tests for success, not-found, validation, and ownership-conflict outcomes.
+- [x] Implement create, get, list, update, and delete use cases.
+- [x] Validate required and normalized display names.
+- [x] Reject deletion while account ownership exists.
+- [x] Add application tests for success, not-found, validation, and ownership-conflict outcomes.
 
 ### 2.3 Bank-account use cases
 
-- [ ] Implement create, get, list, update, and delete use cases.
-- [ ] Support adding and removing explicitly identified owners while retaining at least one owner.
-- [ ] Enforce bank-plus-normalized-IBAN uniqueness.
-- [ ] Prevent balance-currency changes that would invalidate imported transactions.
-- [ ] Reject deletion while transactions or import history exist.
+- [x] Implement create, get, list, update, and delete use cases.
+- [x] Support adding and removing explicitly identified owners while retaining at least one owner.
+- [x] Enforce bank-plus-normalized-IBAN uniqueness.
+- [x] Prevent balance-currency changes that would invalidate imported transactions.
+- [x] Reject deletion while transactions or import history exist.
 - [ ] Return derived account balance separately per account currency.
 - [ ] Add application tests for personal and joint accounts, uniqueness, ownership changes, protected deletion, and balance retrieval.
 
 ### 2.4 Category use cases
 
-- [ ] Implement create, get, list-as-hierarchy, update, activate/deactivate, and delete use cases.
-- [ ] Enforce the two-level hierarchy and protected-category rules.
-- [ ] Reject deactivate/delete while assigned transactions exist.
-- [ ] Return enough hierarchy information for parent roll-ups and frontend rendering.
-- [ ] Add application tests for CRUD, hierarchy movement, protected operations, and referenced-category conflicts.
+- [x] Implement create, get, list-as-hierarchy, update, activate/deactivate, and delete use cases.
+- [x] Enforce the two-level hierarchy and protected-category rules.
+- [x] Reject deactivate/delete while assigned transactions exist.
+- [x] Return enough hierarchy information for parent roll-ups and frontend rendering.
+- [x] Add application tests for CRUD, hierarchy movement, protected operations, and referenced-category conflicts.
 
 ### 2.5 Transaction use cases
 
-- [ ] Implement get-by-ID and paginated list use cases.
+- [x] Implement get-by-ID and paginated list use cases.
 - [ ] Implement transaction update with full financial-field correction and optimistic-concurrency handling.
-- [ ] Implement promotion from `NeedsReview` to `Valid` with complete validation.
-- [ ] Implement category assignment and notes updates through the same invariant-safe model.
-- [ ] Define create and delete application operations for the full CRUD-shaped API, but make them return a deliberate V1-disabled outcome.
-- [ ] Support sorting by documented stable fields with a deterministic secondary sort.
-- [ ] Support filters for date range, account, owner, category, type, direction, currency, and exact/normalized counterparty matching.
-- [ ] Do not implement unrestricted free-text search.
+- [x] Implement promotion from `NeedsReview` to `Valid` with complete validation.
+- [x] Implement category assignment and notes updates through the same invariant-safe model.
+- [x] Define create and delete application operations for the full CRUD-shaped API, but make them return a deliberate V1-disabled outcome.
+- [x] Support sorting by documented stable fields with a deterministic secondary sort.
+- [x] Support filters for date range, account, owner, category, type, direction, currency, and exact/normalized counterparty matching.
+- [x] Do not implement unrestricted free-text search.
 - [ ] Add application tests for filtering, sorting, pagination, updates, concurrency conflicts, review promotion, and disabled operations.
 
 ### 2.6 Transfer use cases
 
-- [ ] Implement manual pairing of two existing transactions.
-- [ ] Implement unlinking or correction behavior consistent with the domain decision.
-- [ ] Implement automatic candidate detection for transactions on the same effective date.
-- [ ] Pair automatically only when exactly one unambiguous candidate satisfies the matching rules.
-- [ ] Leave ambiguous and unmatched movements unchanged as income or expense.
-- [ ] Make automatic pairing idempotent and safe under concurrent import processing.
+- [x] Implement manual pairing of two existing transactions.
+- [x] Implement unlinking or correction behavior consistent with the domain decision.
+- [x] Implement automatic candidate detection for transactions on the same effective date.
+- [x] Pair automatically only when exactly one unambiguous candidate satisfies the matching rules.
+- [x] Leave ambiguous and unmatched movements unchanged as income or expense.
+- [x] Make automatic pairing idempotent at the application boundary; database uniqueness for concurrent import processing remains tracked in Section 4.2.
 - [ ] Add application tests for exact matches, no match, ambiguous matches, cross-currency pairs, repeated execution, and manual override.
 
 ### 2.7 Reporting use cases
