@@ -5,7 +5,7 @@ namespace PersonalFinance.Infrastructure.Imports;
 
 public sealed class BankStatementParserResolver(IEnumerable<IBankStatementParser> parsers) : IBankStatementParserResolver
 {
-    private readonly IReadOnlyDictionary<BankProvider, IBankStatementParser> parsersByBank = parsers.ToDictionary(parser => parser.Bank);
+    private readonly Dictionary<BankProvider, IBankStatementParser> parsersByBank = parsers.ToDictionary(parser => parser.Bank);
 
     public IBankStatementParser Resolve(BankProvider bank) =>
         parsersByBank.TryGetValue(bank, out var parser)

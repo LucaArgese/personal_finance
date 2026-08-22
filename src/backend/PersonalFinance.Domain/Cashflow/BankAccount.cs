@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace PersonalFinance.Domain.Cashflow;
 
 public sealed class BankAccount
@@ -83,6 +85,7 @@ public sealed class BankAccount
         BalanceCurrency = currency;
     }
 
+    [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Deletion eligibility is behavior of the account being deleted even though its current rule depends on persisted financial history.")]
     public void EnsureCanDelete(bool hasTransactions, bool hasImportHistory)
     {
         if (hasTransactions || hasImportHistory)

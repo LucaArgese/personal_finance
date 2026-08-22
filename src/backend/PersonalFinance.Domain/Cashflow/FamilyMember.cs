@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace PersonalFinance.Domain.Cashflow;
 
 public sealed class FamilyMember
@@ -25,6 +27,7 @@ public sealed class FamilyMember
 
     public void Rename(string displayName) => DisplayName = normalizeName(displayName);
 
+    [SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "Deletion eligibility is behavior of the member being deleted even though its current rule depends on related account state.")]
     public void EnsureCanDelete(bool ownsAccounts)
     {
         if (ownsAccounts)

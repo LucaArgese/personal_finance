@@ -47,10 +47,17 @@ public sealed class InternalTransfer
 
     public TransactionType PreviousIncomingType { get; private set; }
 
-    public static InternalTransfer Pair(Guid id, Transaction outgoing, Transaction incoming) => new(id, outgoing, incoming);
+    public static InternalTransfer Pair(Guid id, Transaction outgoing, Transaction incoming)
+    {
+        ArgumentNullException.ThrowIfNull(outgoing);
+        ArgumentNullException.ThrowIfNull(incoming);
+        return new InternalTransfer(id, outgoing, incoming);
+    }
 
     public void Unlink(Transaction outgoing, Transaction incoming)
     {
+        ArgumentNullException.ThrowIfNull(outgoing);
+        ArgumentNullException.ThrowIfNull(incoming);
         if (outgoing.Id != OutgoingTransactionId || incoming.Id != IncomingTransactionId)
         {
             throw new DomainRuleException("The supplied transactions do not belong to this transfer.");

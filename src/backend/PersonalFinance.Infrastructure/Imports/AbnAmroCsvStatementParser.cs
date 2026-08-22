@@ -24,8 +24,8 @@ public sealed class AbnAmroCsvStatementParser : CsvStatementParserBase
 
     protected override ParsedStatement createStatement(IReadOnlyList<ParsedStatementRow> rows, IReadOnlyList<CsvRecord> records, IReadOnlyDictionary<string, int> headers)
     {
-        var first = records.FirstOrDefault();
-        var last = records.LastOrDefault();
+        var first = records.Count == 0 ? null : records[0];
+        var last = records.Count == 0 ? null : records[^1];
         var iban = first is null ? null : value(first, headers, "accountNumber");
         var opening = parseOptional(first is null ? null : value(first, headers, "balanceBefore"), Dutch);
         var closing = parseOptional(last is null ? null : value(last, headers, "balanceAfter"), Dutch);

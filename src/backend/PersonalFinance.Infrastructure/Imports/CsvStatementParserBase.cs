@@ -37,6 +37,8 @@ public abstract class CsvStatementParserBase : IBankStatementParser
 
     protected static string? value(CsvRecord record, IReadOnlyDictionary<string, int> headers, string header)
     {
+        ArgumentNullException.ThrowIfNull(record);
+        ArgumentNullException.ThrowIfNull(headers);
         if (!headers.TryGetValue(normalizeHeader(header), out var index) || index >= record.Fields.Count) return null;
         var result = record.Fields[index].Trim();
         return result.Length == 0 ? null : result;
@@ -44,6 +46,7 @@ public abstract class CsvStatementParserBase : IBankStatementParser
 
     protected static DateOnly? date(string? input, string[] formats, ICollection<string> errors)
     {
+        ArgumentNullException.ThrowIfNull(errors);
         if (input is not null && DateOnly.TryParseExact(input, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var result)) return result;
         errors.Add("Effective date is invalid.");
         return null;
@@ -51,6 +54,7 @@ public abstract class CsvStatementParserBase : IBankStatementParser
 
     protected static decimal? number(string? input, CultureInfo culture, string field, ICollection<string> errors)
     {
+        ArgumentNullException.ThrowIfNull(errors);
         if (input is not null && decimal.TryParse(input, NumberStyles.Number | NumberStyles.AllowLeadingSign, culture, out var result)) return result;
         errors.Add($"{field} is invalid.");
         return null;
@@ -58,6 +62,7 @@ public abstract class CsvStatementParserBase : IBankStatementParser
 
     protected static Currency? currency(string? input, ICollection<string> errors)
     {
+        ArgumentNullException.ThrowIfNull(errors);
         if (Enum.TryParse<Currency>(input, true, out var result) && Enum.IsDefined(result)) return result;
         errors.Add("Currency is unsupported.");
         return null;

@@ -30,8 +30,8 @@ public sealed class RevolutCsvStatementParser : CsvStatementParserBase
 
     protected override ParsedStatement createStatement(IReadOnlyList<ParsedStatementRow> rows, IReadOnlyList<CsvRecord> records, IReadOnlyDictionary<string, int> headers)
     {
-        var first = records.FirstOrDefault();
-        var last = records.LastOrDefault();
+        var first = records.Count == 0 ? null : records[0];
+        var last = records.Count == 0 ? null : records[^1];
         var firstBalance = parseOptional(first is null ? null : value(first, headers, "Balance"));
         var firstAmount = parseOptional(first is null ? null : value(first, headers, "Amount"));
         var opening = firstBalance.HasValue && firstAmount.HasValue ? firstBalance - firstAmount : null;

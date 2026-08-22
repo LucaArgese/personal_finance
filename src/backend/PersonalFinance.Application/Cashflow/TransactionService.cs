@@ -15,15 +15,23 @@ public sealed class TransactionService(
 
     public Task<PagedResult<Transaction>> ListAsync(TransactionFilter filter, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(filter);
         validateFilter(filter);
         return transactions.ListAsync(filter, cancellationToken);
     }
 
     public async Task<Transaction> UpdateAsync(Guid id, TransactionDetails details, Currency accountCurrency, CancellationToken cancellationToken)
-        => await updateAsync(id, details, accountCurrency, null, cancellationToken);
+    {
+        ArgumentNullException.ThrowIfNull(details);
+        return await updateAsync(id, details, accountCurrency, null, cancellationToken);
+    }
 
     public async Task<Transaction> UpdateAsync(Guid id, TransactionDetails details, Currency accountCurrency, byte[] expectedConcurrencyToken, CancellationToken cancellationToken)
-        => await updateAsync(id, details, accountCurrency, expectedConcurrencyToken, cancellationToken);
+    {
+        ArgumentNullException.ThrowIfNull(details);
+        ArgumentNullException.ThrowIfNull(expectedConcurrencyToken);
+        return await updateAsync(id, details, accountCurrency, expectedConcurrencyToken, cancellationToken);
+    }
 
     public byte[] GetConcurrencyToken(Transaction transaction) => transactions.GetConcurrencyToken(transaction);
 
@@ -54,8 +62,10 @@ public sealed class TransactionService(
         return transaction;
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "The disabled command remains an instance application-service contract for endpoint composition and future activation.")]
     public Task CreateDisabledAsync() => throw new ApplicationRuleException(ApplicationErrorCode.Disabled, "Manual transaction creation is disabled in V1.");
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1822:Mark members as static", Justification = "The disabled command remains an instance application-service contract for endpoint composition and future activation.")]
     public Task DeleteDisabledAsync() => throw new ApplicationRuleException(ApplicationErrorCode.Disabled, "Transaction deletion is disabled in V1.");
 
     private static void validateFilter(TransactionFilter filter)

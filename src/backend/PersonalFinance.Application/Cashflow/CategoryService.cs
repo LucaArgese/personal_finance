@@ -11,6 +11,7 @@ public sealed class CategoryService(
 {
     public async Task<Category> CreateAsync(string name, Guid? parentId, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(name);
         var normalized = normalize(name);
         if (await categories.NameExistsAsync(normalized, parentId, null, cancellationToken))
         {
@@ -39,6 +40,7 @@ public sealed class CategoryService(
 
     public async Task<Category> UpdateAsync(Guid id, string name, Guid? parentId, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(name);
         var category = await GetAsync(id, cancellationToken);
         var normalized = normalize(name);
         if (await categories.NameExistsAsync(normalized, parentId, id, cancellationToken))

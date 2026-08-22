@@ -9,6 +9,7 @@ public sealed class TransactionRepository(CashflowDbContext context) : ITransact
 {
     public async Task AddAsync(Transaction transaction, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(transaction);
         await context.Transactions.AddAsync(transaction, cancellationToken);
         await addErrors(transaction, cancellationToken);
     }
@@ -22,6 +23,7 @@ public sealed class TransactionRepository(CashflowDbContext context) : ITransact
 
     public async Task<PagedResult<Transaction>> ListAsync(TransactionFilter filter, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(filter);
         var query = ApplyFilter(context.Transactions, filter);
         var total = await query.CountAsync(cancellationToken);
         query = applyOrdering(query, filter.SortBy, filter.Descending);
@@ -38,6 +40,7 @@ public sealed class TransactionRepository(CashflowDbContext context) : ITransact
 
     public async Task<IReadOnlyList<Transaction>> FindTransferCandidatesAsync(Transaction transaction, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(transaction);
         if (!transaction.EffectiveDate.HasValue || !transaction.ChargedAmount.HasValue || !transaction.ChargedCurrency.HasValue || !transaction.Direction.HasValue) return [];
         var opposite = transaction.Direction == TransactionDirection.Incoming ? TransactionDirection.Outgoing : TransactionDirection.Incoming;
         return await context.Transactions
@@ -94,20 +97,20 @@ public sealed class TransactionRepository(CashflowDbContext context) : ITransact
         return query;
     }
 
-    private static IQueryable<Transaction> applyOrdering(IQueryable<Transaction> query, string sortBy, bool descending) => (sortBy.ToLowerInvariant(), descending) switch
+    private static IQueryable<Transaction> applyOrdering(IQueryable<Transaction> query, string sortBy, bool descending) => (sortBy.ToUpperInvariant(), descending) switch
     {
-        ("amount", false) => query.OrderBy(item => item.ChargedAmount).ThenBy(item => item.Id),
-        ("amount", true) => query.OrderByDescending(item => item.ChargedAmount).ThenBy(item => item.Id),
-        ("counterparty", false) => query.OrderBy(item => item.Counterparty).ThenBy(item => item.Id),
-        ("counterparty", true) => query.OrderByDescending(item => item.Counterparty).ThenBy(item => item.Id),
-        ("type", false) => query.OrderBy(item => item.Type).ThenBy(item => item.Id),
-        ("type", true) => query.OrderByDescending(item => item.Type).ThenBy(item => item.Id),
-        ("direction", false) => query.OrderBy(item => item.Direction).ThenBy(item => item.Id),
-        ("direction", true) => query.OrderByDescending(item => item.Direction).ThenBy(item => item.Id),
-        ("currency", false) => query.OrderBy(item => item.ChargedCurrency).ThenBy(item => item.Id),
-        ("currency", true) => query.OrderByDescending(item => item.ChargedCurrency).ThenBy(item => item.Id),
-        ("id", false) => query.OrderBy(item => item.Id),
-        ("id", true) => query.OrderByDescending(item => item.Id),
+        ("AMOUNT", false) => query.OrderBy(item => item.ChargedAmount).ThenBy(item => item.Id),
+        ("AMOUNT", true) => query.OrderByDescending(item => item.ChargedAmount).ThenBy(item => item.Id),
+        ("COUNTERPARTY", false) => query.OrderBy(item => item.Counterparty).ThenBy(item => item.Id),
+        ("COUNTERPARTY", true) => query.OrderByDescending(item => item.Counterparty).ThenBy(item => item.Id),
+        ("TYPE", false) => query.OrderBy(item => item.Type).ThenBy(item => item.Id),
+        ("TYPE", true) => query.OrderByDescending(item => item.Type).ThenBy(item => item.Id),
+        ("DIRECTION", false) => query.OrderBy(item => item.Direction).ThenBy(item => item.Id),
+        ("DIRECTION", true) => query.OrderByDescending(item => item.Direction).ThenBy(item => item.Id),
+        ("CURRENCY", false) => query.OrderBy(item => item.ChargedCurrency).ThenBy(item => item.Id),
+        ("CURRENCY", true) => query.OrderByDescending(item => item.ChargedCurrency).ThenBy(item => item.Id),
+        ("ID", false) => query.OrderBy(item => item.Id),
+        ("ID", true) => query.OrderByDescending(item => item.Id),
         (_, false) => query.OrderBy(item => item.EffectiveDate).ThenBy(item => item.Id),
         _ => query.OrderByDescending(item => item.EffectiveDate).ThenBy(item => item.Id)
     };

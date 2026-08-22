@@ -21,6 +21,7 @@ public sealed class CashflowDbContext(DbContextOptions<CashflowDbContext> option
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        ArgumentNullException.ThrowIfNull(modelBuilder);
         configureMembers(modelBuilder);
         configureAccounts(modelBuilder);
         configureCategories(modelBuilder);

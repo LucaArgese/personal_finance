@@ -12,6 +12,7 @@ public sealed class BankAccountService(
 {
     public async Task<BankAccount> CreateAsync(BankProvider bank, string iban, Currency currency, IReadOnlyCollection<Guid> ownerIds, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(ownerIds);
         await ensureOwnersExist(ownerIds, cancellationToken);
         var normalizedIban = new Iban(iban);
         if (await accounts.ExistsAsync(bank, normalizedIban, null, cancellationToken))
@@ -38,6 +39,7 @@ public sealed class BankAccountService(
         IReadOnlyCollection<Guid> ownerIds,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(ownerIds);
         var account = await GetAsync(id, cancellationToken);
         await ensureOwnersExist(ownerIds, cancellationToken);
         var normalizedIban = new Iban(iban);

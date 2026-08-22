@@ -15,11 +15,17 @@ public static class CashflowCalculator
             : -transaction.ChargedAmount.Value.Amount;
     }
 
-    public static decimal IncomeEffect(Transaction transaction) =>
-        isReportable(transaction, TransactionType.Income) ? transaction.ChargedAmount!.Value.Amount : 0;
+    public static decimal IncomeEffect(Transaction transaction)
+    {
+        ArgumentNullException.ThrowIfNull(transaction);
+        return isReportable(transaction, TransactionType.Income) ? transaction.ChargedAmount!.Value.Amount : 0;
+    }
 
-    public static decimal ExpenseEffect(Transaction transaction) =>
-        isReportable(transaction, TransactionType.Expense) ? transaction.ChargedAmount!.Value.Amount : 0;
+    public static decimal ExpenseEffect(Transaction transaction)
+    {
+        ArgumentNullException.ThrowIfNull(transaction);
+        return isReportable(transaction, TransactionType.Expense) ? transaction.ChargedAmount!.Value.Amount : 0;
+    }
 
     private static bool isReportable(Transaction transaction, TransactionType expectedType) =>
         transaction.Status == TransactionStatus.Valid && transaction.Type == expectedType && transaction.ChargedAmount.HasValue;

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using PersonalFinance.Application.Abstractions;
 using PersonalFinance.Application.Imports.Ports;
@@ -12,6 +13,7 @@ public sealed class ImportOutboxDispatcher(
 {
     private static readonly TimeSpan ClaimTimeout = TimeSpan.FromMinutes(5);
 
+    [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "The durable dispatcher must release its claim and persist a sanitized failure for every submission failure so later polling can retry it.")]
     public async Task<int> DispatchAsync(int maximumCount, CancellationToken cancellationToken)
     {
         if (maximumCount is < 1 or > 100) throw new ArgumentOutOfRangeException(nameof(maximumCount));

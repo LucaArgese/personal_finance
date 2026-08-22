@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using PersonalFinance.Application.Cashflow;
 using PersonalFinance.Application.Cashflow.Ports;
@@ -9,6 +10,7 @@ public sealed class CashflowReportReader(CashflowDbContext context) : ICashflowR
 {
     public async Task<IReadOnlyDictionary<Guid, decimal>> GetAccountBalancesAsync(TransactionFilter filter, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(filter);
         var query = buildWhere(filter, "t");
         var checkpointParameter = parameter(query.Values.Count);
         query.Values.Add(filter.To.HasValue ? filter.To.Value : DBNull.Value);
@@ -31,6 +33,7 @@ public sealed class CashflowReportReader(CashflowDbContext context) : ICashflowR
 
     public async Task<IReadOnlyList<CashflowReportPoint>> GetCashflowAsync(TransactionFilter filter, ReportGrouping grouping, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(filter);
         var query = buildWhere(filter, "t");
         var periodSql = grouping switch
         {
@@ -54,6 +57,7 @@ public sealed class CashflowReportReader(CashflowDbContext context) : ICashflowR
 
     public async Task<IReadOnlyList<CategoryReportPoint>> GetCategoriesAsync(TransactionFilter filter, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(filter);
         var query = buildWhere(filter, "t");
         var sql = $$"""
             SELECT COALESCE(c.ParentId, c.Id) AS CategoryId, COALESCE(p.Name, c.Name) AS CategoryName, t.ChargedCurrency AS CurrencyText,
@@ -95,7 +99,7 @@ public sealed class CashflowReportReader(CashflowDbContext context) : ICashflowR
         return new SqlFilter(string.Join(" AND ", clauses), values);
     }
 
-    private static void add(object? value, string expression, ICollection<string> clauses, ICollection<object> values)
+    private static void add(object? value, string expression, List<string> clauses, List<object> values)
     {
         if (value is null) return;
         clauses.Add($"{expression} {parameter(values.Count)}");
@@ -105,7 +109,10 @@ public sealed class CashflowReportReader(CashflowDbContext context) : ICashflowR
     private static string parameter(int index) => $"{{{index}}}";
 
     private sealed record SqlFilter(string Sql, List<object> Values);
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "EF Core materializes this raw-SQL projection through reflection.")]
     private sealed record AccountBalanceRow(Guid AccountId, decimal Balance);
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "EF Core materializes this raw-SQL projection through reflection.")]
     private sealed record CashflowRow(string Period, string CurrencyText, decimal Income, decimal Expenses);
+    [SuppressMessage("Performance", "CA1812:Avoid uninstantiated internal classes", Justification = "EF Core materializes this raw-SQL projection through reflection.")]
     private sealed record CategoryRow(Guid CategoryId, string CategoryName, string CurrencyText, decimal Income, decimal Expenses);
 }

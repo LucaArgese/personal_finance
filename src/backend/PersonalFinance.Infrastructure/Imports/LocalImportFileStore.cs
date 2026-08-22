@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using PersonalFinance.Application.Imports.Ports;
 
 namespace PersonalFinance.Infrastructure.Imports;
@@ -14,6 +15,7 @@ public sealed class LocalImportFileStore : IImportFileStore
         Directory.CreateDirectory(this.root);
     }
 
+    [SuppressMessage("Performance", "CA1849:Call async methods when in an async method", Justification = "The final synchronous flush requests an OS flush-to-disk guarantee that FlushAsync does not provide.")]
     public async Task<string> SaveAsync(Stream content, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(content);

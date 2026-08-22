@@ -8,6 +8,7 @@ public sealed class BankAccountRepository(CashflowDbContext context) : IBankAcco
 {
     public async Task AddAsync(BankAccount account, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(account);
         await context.BankAccounts.AddAsync(account, cancellationToken);
         foreach (var ownerId in account.OwnerIds) await context.BankAccountOwners.AddAsync(new BankAccountOwnerRecord { AccountId = account.Id, MemberId = ownerId }, cancellationToken);
     }
