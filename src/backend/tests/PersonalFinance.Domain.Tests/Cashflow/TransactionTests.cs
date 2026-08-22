@@ -6,6 +6,26 @@ namespace PersonalFinance.Domain.Tests.Cashflow;
 public sealed class TransactionTests
 {
     [TestMethod]
+    public void ParserErrorsKeepImportedRowInReviewUntilCorrected()
+    {
+        // Scenario: a parser reports a row-local error despite usable financial fields; the raw row and error remain reviewable until explicit correction validates it.
+        var accountId = Guid.NewGuid();
+        var details = new TransactionDetails(accountId, new DateOnly(2026, 8, 22), new Money(10), Currency.Eur, TransactionDirection.Outgoing, TransactionType.Expense);
+        var transaction = Transaction.Import(
+            Guid.NewGuid(), Guid.NewGuid(), 1, details, Currency.Eur, null, new string('A', 64), 1, "raw,row", ["Unrecognized booking code."]);
+
+        Assert.AreEqual(TransactionStatus.NeedsReview, transaction.Status);
+        CollectionAssert.Contains(transaction.ValidationErrors.ToArray(), "Unrecognized booking code.");
+        Assert.AreEqual("raw,row", transaction.RawCsvRow);
+
+        transaction.Correct(details, Currency.Eur);
+
+        Assert.AreEqual(TransactionStatus.Valid, transaction.Status);
+        Assert.IsEmpty(transaction.ValidationErrors);
+        Assert.IsNull(transaction.RawCsvRow);
+    }
+
+    [TestMethod]
     public void CompleteImportedExpenseBecomesValidAndDefaultsItsCategory()
     {
         // Scenario: a complete EUR outgoing row has no category; it becomes valid, uses Not Categorized, and discards review-only raw data.

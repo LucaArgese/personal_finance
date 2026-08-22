@@ -13,7 +13,8 @@ public sealed class Transaction
         string? bankTransactionId,
         string duplicateFingerprint,
         int fingerprintVersion,
-        string? rawCsvRow)
+        string? rawCsvRow,
+        IEnumerable<string>? sourceErrors)
     {
         if (id == Guid.Empty || importBatchId == Guid.Empty)
         {
@@ -38,7 +39,7 @@ public sealed class Transaction
         FingerprintVersion = fingerprintVersion;
         RawCsvRow = rawCsvRow;
         apply(details);
-        evaluate(accountCurrency);
+        evaluate(accountCurrency, sourceErrors);
     }
 
     private Transaction()
@@ -99,13 +100,14 @@ public sealed class Transaction
         string? bankTransactionId,
         string duplicateFingerprint,
         int fingerprintVersion,
-        string? rawCsvRow) =>
-        new(id, importBatchId, sourceRowNumber, details, accountCurrency, bankTransactionId, duplicateFingerprint, fingerprintVersion, rawCsvRow);
+        string? rawCsvRow,
+        IEnumerable<string>? sourceErrors = null) =>
+        new(id, importBatchId, sourceRowNumber, details, accountCurrency, bankTransactionId, duplicateFingerprint, fingerprintVersion, rawCsvRow, sourceErrors);
 
     public void Correct(TransactionDetails details, Currency accountCurrency)
     {
         apply(details);
-        evaluate(accountCurrency);
+        evaluate(accountCurrency, null);
     }
 
     public void AssignCategory(Guid categoryId, bool categoryIsActive)
@@ -165,9 +167,14 @@ public sealed class Transaction
     }
 
     /// <summary>Evaluates parsed or corrected fields and promotes only complete, financially meaningful records.</summary>
-    private void evaluate(Currency accountCurrency)
+    private void evaluate(Currency accountCurrency, IEnumerable<string>? sourceErrors)
     {
         validationErrors.Clear();
+
+        if (sourceErrors is not null)
+        {
+            validationErrors.AddRange(sourceErrors.Where(error => !string.IsNullOrWhiteSpace(error)).Select(error => error.Trim()));
+        }
 
         if (AccountId == Guid.Empty) validationErrors.Add("Account is required.");
         if (!EffectiveDate.HasValue) validationErrors.Add("Effective date is required.");
