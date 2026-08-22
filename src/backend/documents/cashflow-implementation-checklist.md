@@ -6,6 +6,14 @@ This checklist translates the [Cash Flow PRD](cashflow-prd.md) into technical wo
 
 Complete tasks in dependency order unless a task explicitly has no dependency. Every implementation change must include regression tests and synchronized documentation. Check an item only after its acceptance checks pass.
 
+## Resume status
+
+- Saved on 2026-08-22 before restarting Codex from the repository parent folder.
+- Latest completed slice: initial EF Core SQL Server model, stable category seed, explicit migration, and prefix-guarded provider-backed database lifecycle tests.
+- Next implementation slice: Section 4.4 persistence adapters, deterministic queries, reporting aggregation, and optimistic-concurrency result mapping.
+- Verification at save point: all 70 solution tests pass, including six SQL Server infrastructure tests that create and dispose isolated databases.
+- Local `.codex`, `.vs`, and `PersonalFinance.Api/Properties` artifacts are intentionally excluded from commits.
+
 ## Architectural boundaries
 
 - `PersonalFinance.Domain` owns Cashflow entities, value objects, invariants, and financial calculations.
@@ -51,8 +59,8 @@ Complete tasks in dependency order unless a task explicitly has no dependency. E
 - [x] Add test projects to `PersonalFinance.slnx` using the existing `.slnx` format.
 - [x] Mirror production ownership and reference only the production responsibilities each test project exercises.
 - [x] Give every initial structure test a human-readable scenario comment describing input, context, assumptions, and expected outcome.
-- [ ] Provide a test-only SQL Server Express database configuration that cannot target a non-test database accidentally.
-- [ ] Create and dispose isolated test databases safely for provider-backed integration tests.
+- [x] Provide a test-only SQL Server Express database configuration that cannot target a non-test database accidentally.
+- [x] Create and dispose isolated test databases safely for provider-backed integration tests.
 
 Testing conventions, isolation rules, commands, and CI requirements are defined in [`../tests/README.md`](../tests/README.md). The remaining database harness tasks are completed alongside the first persisted behavior rather than creating unused infrastructure.
 
@@ -71,7 +79,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Define a SQL Server-capable CI execution environment and suite order.
 - [ ] Make the API an executable composition root and expose the entry point required by Microsoft's in-process API test host when the first endpoint is implemented.
 - [ ] Obtain and sanitize representative CSV fixtures before accepting each bank adapter.
-- [ ] Implement the reusable SQL Server Express database lifecycle harness with the exact `PersonalFinance_Test_` safety prefix before the first database integration test.
+- [x] Implement the reusable SQL Server Express database lifecycle harness with the exact `PersonalFinance_Test_` safety prefix before the first database integration test.
 - [ ] Implement bounded asynchronous polling helpers before the first Engine or end-to-end workflow test.
 
 ## 1. Domain foundations
@@ -297,32 +305,32 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [ ] Keep Hangfire tables in the `jobs` schema.
 - [ ] Configure all relationships, required values, delete behaviors, maximum lengths, precision, and concurrency tokens explicitly.
 - [x] Keep persistence annotations and EF dependencies out of the Domain project.
-- [ ] Add provider-backed model-validation tests against SQL Server Express.
+- [x] Add provider-backed model-validation tests against SQL Server Express.
 
 ### 4.2 Relational model implementation
 
 - [x] Map family members.
 - [x] Map bank accounts with unique normalized bank-plus-IBAN identity.
 - [x] Map account-owner membership with a composite uniqueness constraint.
-- [ ] Map categories with parent relationship, system protection data, and hierarchy constraints supported by SQL Server.
+- [x] Map categories with parent relationship, system protection data, and hierarchy constraints supported by SQL Server.
 - [x] Map transactions with financial fields, review state, import provenance, duplicate identities, concurrency token, and optional foreign-currency detail.
 - [x] Map transfer pairs with uniqueness constraints that prevent transaction reuse.
 - [x] Map import batches and attempt history.
 - [x] Map statement balance checkpoints and reconciliation results.
 - [x] Add only indexes justified by uniqueness, foreign-key integrity, transaction browsing, duplicate checks, and required report filters; avoid speculative performance tuning.
 - [ ] Add SQL Server check constraints for absolute/positive amounts, valid required-state combinations, and other invariants that can be enforced relationally.
-- [ ] Add integration tests proving database constraints reject invalid direct writes.
+- [x] Add integration tests proving database constraints reject invalid direct writes.
 
 ### 4.3 Initial migration and seed data
 
-- [ ] Generate an explicit initial Cashflow migration.
-- [ ] Review generated SQL for schema names, precision, constraints, indexes, and destructive operations.
-- [ ] Seed the protected `Not Categorized` category with a stable identity.
-- [ ] Seed the PRD's default category hierarchy with stable, idempotent data.
-- [ ] Ensure ordinary seeded categories remain user-editable while the system category remains protected.
-- [ ] Document how migrations are applied to SQL Server Express; do not auto-migrate concurrently from both hosts.
-- [ ] Apply the migration to a clean SQL Server Express test database.
-- [ ] Test upgrade, seed idempotency, and rollback behavior where rollback is supported.
+- [x] Generate an explicit initial Cashflow migration.
+- [x] Review generated SQL for schema names, precision, constraints, indexes, and destructive operations.
+- [x] Seed the protected `Not Categorized` category with a stable identity.
+- [x] Seed the PRD's default category hierarchy with stable, idempotent data.
+- [x] Ensure ordinary seeded categories remain user-editable while the system category remains protected.
+- [x] Document how migrations are applied to SQL Server Express; do not auto-migrate concurrently from both hosts.
+- [x] Apply the migration to a clean SQL Server Express test database.
+- [x] Test upgrade, seed idempotency, and rollback behavior where rollback is supported.
 
 ### 4.4 Persistence adapters
 

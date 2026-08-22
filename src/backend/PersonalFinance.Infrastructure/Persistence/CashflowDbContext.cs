@@ -64,13 +64,15 @@ public sealed class CashflowDbContext(DbContextOptions<CashflowDbContext> option
     private static void configureCategories(ModelBuilder modelBuilder)
     {
         var category = modelBuilder.Entity<Category>();
-        category.ToTable("Categories", "cashflow");
+        category.ToTable("Categories", "cashflow", table =>
+            table.HasCheckConstraint("CK_Categories_NotSelfParent", "[ParentId] IS NULL OR [ParentId] <> [Id]"));
         category.HasKey(item => item.Id);
         category.Property(item => item.Name).HasMaxLength(100).IsRequired();
         category.Property(item => item.NormalizedName).HasMaxLength(100).IsRequired();
         category.HasOne<Category>().WithMany().HasForeignKey(item => item.ParentId).OnDelete(DeleteBehavior.Restrict);
         category.HasIndex(item => new { item.ParentId, item.NormalizedName }).IsUnique();
         category.Property<byte[]>("Version").IsRowVersion();
+        category.HasData(DefaultCategorySeed.Records);
     }
 
     /// <summary>Maps financial movements, provenance, review errors, duplicate identities, precision, and concurrency.</summary>

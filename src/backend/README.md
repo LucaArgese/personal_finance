@@ -15,6 +15,24 @@ The backend is the `PersonalFinance.slnx` .NET 10 solution. It contains `Persona
 
 Cash Flow persistence uses `CashflowDbContext`, registered through `PersonalFinance.Infrastructure.DI`. Financial aggregates and normalized ownership/review records map to the `cashflow` schema; import batches, attempts, balance checkpoints, and transactional job intent map to `imports`. Database creation and upgrades remain explicit migration operations and are not performed by either host at startup.
 
+### SQL Server Express migrations
+
+Local development currently targets the named SQL Server Express instance `.\\SQLEXP2022` with Windows authentication. Supply the actual connection string through host configuration when the hosts are implemented; do not commit credentials or machine-specific database names.
+
+Run explicit migrations from `src/backend`:
+
+```powershell
+dotnet ef database update --project PersonalFinance.Infrastructure/PersonalFinance.Infrastructure.csproj --connection "<SQL Server connection string>"
+```
+
+Generate a reviewed migration only after changing the persistence model:
+
+```powershell
+dotnet ef migrations add <MigrationName> --project PersonalFinance.Infrastructure/PersonalFinance.Infrastructure.csproj --output-dir Persistence/Migrations
+```
+
+Neither the API nor Engine applies migrations at startup. Provider-backed tests generate databases whose names begin with the exact `PersonalFinance_Test_` prefix and refuse destructive cleanup for any other name.
+
 ```text
 Frontend
    |
