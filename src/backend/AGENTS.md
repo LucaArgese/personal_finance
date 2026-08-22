@@ -93,6 +93,7 @@ Within core projects, use capability-first folders/namespaces. A module owns its
 - Add useful IDE-navigable XML references such as `<see cref="..."/>`, `<seealso cref="..."/>`, `<paramref name="..."/>`, `<typeparamref name="..."/>`, `<c>`, and `<see href="...">...</see>`. Add other XML elements only when they clarify constraints, assumptions, side effects, or outcomes.
 - Comment non-obvious assumptions at the controlling branch/line and explain why they are valid. Do not comment obvious mechanics.
 - Projects providing injectable services/options expose registration through their `DI` structure; hosts remain the only composition roots.
+- Keep composition roots declarative and readable. Move non-trivial middleware configuration and HTTP policy into API-owned internal static extension classes, leaving `Program.cs` to express pipeline order with descriptive calls.
 - Do not install third-party packages without explicit user approval.
 
 ## Tests and change control
