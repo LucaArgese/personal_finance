@@ -256,35 +256,35 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 ### 3.3 Process-import use case
 
-- [ ] Load the batch by stable ID and make repeated job execution idempotent.
-- [ ] Mark and timestamp the processing attempt.
-- [ ] Select the bank-specific parser through an application contract.
-- [ ] Verify a CSV-provided IBAN against the selected account when available.
-- [ ] Derive the statement period from the earliest and latest parsed effective dates.
-- [ ] Process valid rows even when other rows fail.
+- [x] Load the batch by stable ID and make repeated job execution idempotent.
+- [x] Mark and timestamp the processing attempt.
+- [x] Select the bank-specific parser through an application contract.
+- [x] Verify a CSV-provided IBAN against the selected account when available.
+- [x] Derive the statement period from the earliest and latest parsed effective dates.
+- [x] Process valid rows even when other rows fail.
 - [ ] Turn incomplete, zero-value, invalid, and conflicting rows into `NeedsReview` transactions with parsed values, source row number, errors, and raw CSV row.
-- [ ] Remove the raw row when a review transaction is later promoted to valid.
-- [ ] Create balance checkpoints when opening and closing balances are available.
-- [ ] Mark reconciliation unavailable when required balances are absent.
-- [ ] Complete the batch with a reconciliation warning rather than discarding valid rows on mismatch.
-- [ ] Run unambiguous transfer detection after canonical transaction persistence.
-- [ ] Commit transactions, review items, checkpoints, batch counters, and any downstream outbox work atomically where consistency requires it.
-- [ ] Delete the source file only after successful processing commits, including completion with review items.
-- [ ] Retain the source file after a failed attempt.
-- [ ] Mark the batch failed after three unsuccessful Hangfire attempts.
-- [ ] Sanitize persisted and returned errors.
-- [ ] Add application tests for mixed valid/invalid data, reconciliation, idempotency, cleanup, retries, and failures.
+- [x] Remove the raw row when a review transaction is later promoted to valid.
+- [x] Create balance checkpoints when opening and closing balances are available.
+- [x] Mark reconciliation unavailable when required balances are absent.
+- [x] Complete the batch with a reconciliation warning rather than discarding valid rows on mismatch.
+- [x] Run unambiguous transfer detection after canonical transaction persistence.
+- [x] Commit transactions, review items, checkpoints, batch counters, and any downstream outbox work atomically where consistency requires it.
+- [x] Delete the source file only after successful processing commits, including completion with review items.
+- [x] Retain the source file after a failed attempt.
+- [x] Mark the batch failed after three unsuccessful Hangfire attempts.
+- [x] Sanitize persisted and returned errors.
+- [x] Add application tests for mixed valid/invalid data, reconciliation, idempotency, cleanup, retries, and failures.
 
 ### 3.4 Duplicate and conflict rules
 
-- [ ] Prefer a normalized bank-provided transaction ID as the duplicate key when available.
-- [ ] Define a versioned deterministic fingerprint for rows without a stable bank ID.
-- [ ] Include account, effective date, charged amount, charged currency, normalized counterparty, and normalized reference in the initial fingerprint as required by the PRD.
-- [ ] Skip exact duplicates and count them in the batch.
+- [x] Prefer a normalized bank-provided transaction ID as the duplicate key when available.
+- [x] Define a versioned deterministic fingerprint for rows without a stable bank ID.
+- [x] Include account, effective date, charged amount, charged currency, normalized counterparty, and normalized reference in the initial fingerprint as required by the PRD.
+- [x] Skip exact duplicates and count them in the batch.
 - [ ] Define and document what constitutes a materially conflicting record.
 - [ ] Persist conflicts as `NeedsReview` rather than silently overwriting or merging them.
 - [ ] Enforce duplicate safety with database uniqueness constraints in addition to application checks.
-- [ ] Support overlapping statement periods without duplicating canonical transactions.
+- [x] Support overlapping statement periods without duplicating canonical transactions.
 - [ ] Add tests for stable IDs, fingerprints, normalization, overlap, exact duplicates, conflicts, and concurrent imports.
 
 ## 4. Infrastructure and SQL Server Express

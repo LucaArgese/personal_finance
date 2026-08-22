@@ -8,7 +8,7 @@ public sealed class TransferService(
     ITransactionRepository transactions,
     IInternalTransferRepository transfers,
     IIdentifierGenerator identifiers,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork) : ITransferDetector
 {
     public async Task<InternalTransfer> PairAsync(Guid outgoingId, Guid incomingId, CancellationToken cancellationToken)
     {
