@@ -16,6 +16,8 @@ public sealed class ImportBatchTests
 
         Assert.AreEqual(ImportBatchStatus.Completed, batch.Status);
         Assert.AreEqual(6, batch.ValidRows);
+        Assert.AreEqual("opaque/file", batch.StorageReference);
+        batch.MarkFileDeleted();
         Assert.AreEqual(string.Empty, batch.StorageReference);
         Assert.ThrowsExactly<DomainRuleException>(batch.EnsureCanDelete);
     }

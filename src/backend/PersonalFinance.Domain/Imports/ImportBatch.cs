@@ -115,6 +115,15 @@ public sealed class ImportBatch
         Outcome = requireText(outcome, "Outcome");
         CompletedAtUtc = completedAtUtc.ToUniversalTime();
         Status = ImportBatchStatus.Completed;
+    }
+
+    public void MarkFileDeleted()
+    {
+        if (Status != ImportBatchStatus.Completed)
+        {
+            throw new DomainRuleException("Only a completed import can clear its storage reference.");
+        }
+
         StorageReference = string.Empty;
     }
 
