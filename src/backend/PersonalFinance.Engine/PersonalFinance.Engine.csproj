@@ -8,4 +8,9 @@
     <ProjectReference Include="..\PersonalFinance.Application\PersonalFinance.Application.csproj" />
     <ProjectReference Include="..\PersonalFinance.Infrastructure\PersonalFinance.Infrastructure.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Hangfire.AspNetCore" />
+    <PackageReference Include="Hangfire.SqlServer" />
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
 </Project>
