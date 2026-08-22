@@ -17,6 +17,8 @@ Cash Flow persistence uses `CashflowDbContext`, registered through `PersonalFina
 
 Infrastructure registration also provides the Cash Flow repository and unit-of-work adapters. Transaction browsing uses bounded pagination with a stable ID tie-breaker, while balance, cash-flow, and category reports aggregate in SQL Server. Reports keep currencies separate, roll child assignments into their parent category, include valid uncategorized movements, and exclude transfers and review items from income and expense totals. SQL duplicate-key and row-version failures are translated into application conflict and concurrency outcomes.
 
+Local import storage is registered separately with `AddLocalImportFileStorage(root)`. The configured root must be outside the API web root in deployment. Uploaded bytes are first written to a non-readable temporary name and then atomically renamed to a generated GUID-based `.csv` reference; original filenames remain database metadata only. References containing paths or non-generated names are rejected, and deletion is idempotent. Completed imports and intentionally deleted failed batches trigger cleanup through their application workflows, while queued, processing, and failed imports retain their files.
+
 ### SQL Server Express migrations
 
 Local development currently targets the named SQL Server Express instance `.\\SQLEXP2022` with Windows authentication. Supply the actual connection string through host configuration when the hosts are implemented; do not commit credentials or machine-specific database names.

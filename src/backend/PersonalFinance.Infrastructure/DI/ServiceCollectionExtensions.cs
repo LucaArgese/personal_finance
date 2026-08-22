@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PersonalFinance.Application.Abstractions;
 using PersonalFinance.Application.Cashflow.Ports;
+using PersonalFinance.Application.Imports.Ports;
+using PersonalFinance.Infrastructure.Imports;
 using PersonalFinance.Infrastructure.Persistence;
 
 namespace PersonalFinance.Infrastructure.DI;
@@ -22,6 +24,14 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IInternalTransferRepository, InternalTransferRepository>();
         services.AddScoped<ICashflowReportReader, CashflowReportReader>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+        return services;
+    }
+
+    public static IServiceCollection AddLocalImportFileStorage(this IServiceCollection services, string root)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentException.ThrowIfNullOrWhiteSpace(root);
+        services.AddSingleton<IImportFileStore>(new LocalImportFileStore(root));
         return services;
     }
 }

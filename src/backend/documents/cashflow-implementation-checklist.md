@@ -9,9 +9,9 @@ Complete tasks in dependency order unless a task explicitly has no dependency. E
 ## Resume status
 
 - Saved on 2026-08-22 before restarting Codex from the repository parent folder.
-- Latest completed slice: EF Core persistence adapters, deterministic pagination, SQL-side reporting and category roll-up, duplicate/concurrency result mapping, and review-state-aware relational constraints.
-- Next implementation slice: Section 4.5 local import-file storage.
-- Verification at save point: the infrastructure suite has 9 passing SQL Server tests; full-solution verification follows this checklist update.
+- Latest completed slice: guarded local import-file storage with opaque references, atomic publication, path validation, and idempotent cleanup.
+- Next implementation slice: Section 4.6 bank-specific CSV adapters.
+- Verification at save point: the infrastructure suite has 11 passing tests; full-solution verification follows this checklist update.
 - Local `.codex`, `.vs`, and `PersonalFinance.Api/Properties` artifacts are intentionally excluded from commits.
 
 ## Architectural boundaries
@@ -343,15 +343,15 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 ### 4.5 Local import-file storage
 
-- [ ] Implement a local filesystem adapter using generated opaque paths beneath one configured import root.
-- [ ] Prevent path traversal and filename collision.
-- [ ] Preserve original filename only as metadata, not as the storage path.
-- [ ] Support atomic-enough writes so the Engine never reads a partial upload.
-- [ ] Delete files after successful completed imports.
-- [ ] Retain files for queued, processing, and failed batches.
-- [ ] Delete retained files when a failed batch is intentionally deleted.
-- [ ] Make repeated cleanup safe and observable.
-- [ ] Add integration tests using an isolated temporary directory.
+- [x] Implement a local filesystem adapter using generated opaque paths beneath one configured import root.
+- [x] Prevent path traversal and filename collision.
+- [x] Preserve original filename only as metadata, not as the storage path.
+- [x] Support atomic-enough writes so the Engine never reads a partial upload.
+- [x] Delete files after successful completed imports.
+- [x] Retain files for queued, processing, and failed batches.
+- [x] Delete retained files when a failed batch is intentionally deleted.
+- [x] Make repeated cleanup safe and observable.
+- [x] Add integration tests using an isolated temporary directory.
 
 ### 4.6 Bank-specific CSV adapters
 
