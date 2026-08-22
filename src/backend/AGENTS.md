@@ -58,7 +58,8 @@ Within core projects, use capability-first folders/namespaces. A module owns its
 - Pass only stable IDs and small immutable values as Hangfire arguments. Never pass entities, file contents, secrets, tokens, or large graphs.
 - Use queues such as `imports`, `synchronization`, `calculations`, and `maintenance` for workload isolation; never depend on queue ordering for correctness.
 - Store user-visible progress/errors in application processing records, not only in Hangfire state.
-- Protect or disable the Hangfire dashboard outside development.
+- The API may register Hangfire storage and expose the monitoring dashboard, but it must never register a Hangfire server or execute jobs.
+- Expose the Hangfire dashboard without additional authorization only in Development. Outside Development, leave it unmapped until an explicit authenticated and authorized operator policy is implemented and tested.
 
 ## Configuration
 

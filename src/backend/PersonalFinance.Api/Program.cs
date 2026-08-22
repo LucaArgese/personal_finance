@@ -1,3 +1,4 @@
+using Hangfire;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using PersonalFinance.Api.Cashflow;
@@ -11,11 +12,13 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 builder.Services.AddApiConfiguration(builder.Configuration);
+builder.Services.AddApiHangfireDashboard(builder.Configuration);
 builder.Services.AddPersonalFinanceApplication();
 builder.Services.AddCashflowInfrastructure(builder.Configuration);
 builder.Services.AddLocalImportFileStorage(builder.Configuration);
 var app = builder.Build();
 app.MapOpenApi();
+if (app.Environment.IsDevelopment()) app.UseHangfireDashboard("/hangfire");
 app.UseExceptionHandler(handler => handler.Run(async context =>
 {
     var exception = context.Features.Get<IExceptionHandlerFeature>()!.Error;
