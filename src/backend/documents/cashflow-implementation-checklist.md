@@ -236,14 +236,14 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 ### 3.1 Import-batch lifecycle
 
-- [ ] Model application behavior for `Queued`, `Processing`, `Completed`, and `Failed` batch states.
-- [ ] Record original filename, bank, account, queued time, processing times, status, row counters, and user-readable outcome.
-- [ ] Record total, valid, needs-review, duplicate, and conflict counts.
-- [ ] Record each attempt's start time, end time, and sanitized error summary.
-- [ ] Prevent completed batch mutation and deletion.
-- [ ] Allow failed-batch retry using its retained file.
-- [ ] Allow deletion only for failed batches and coordinate deletion of their retained file.
-- [ ] Add application tests for every state transition, retry, immutability rule, and deletion restriction.
+- [x] Model application behavior for `Queued`, `Processing`, `Completed`, and `Failed` batch states.
+- [x] Record original filename, bank, account, queued time, processing times, status, row counters, and user-readable outcome.
+- [x] Record total, valid, needs-review, duplicate, and conflict counts.
+- [x] Record each attempt's start time, end time, and sanitized error summary.
+- [x] Prevent completed batch mutation and deletion.
+- [x] Allow failed-batch retry using its retained file.
+- [x] Allow deletion only for failed batches and coordinate deletion of their retained file.
+- [x] Add application tests for every state transition, retry, immutability rule, and deletion restriction.
 
 ### 3.2 Upload and queue use case
 
