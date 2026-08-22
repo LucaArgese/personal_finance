@@ -94,6 +94,7 @@ Within core projects, use capability-first folders/namespaces. A module owns its
 - Comment non-obvious assumptions at the controlling branch/line and explain why they are valid. Do not comment obvious mechanics.
 - Projects providing injectable services/options expose registration through their `DI` structure; hosts remain the only composition roots.
 - Keep composition roots declarative and readable. Move non-trivial middleware configuration and HTTP policy into API-owned internal static extension classes, leaving `Program.cs` to express pipeline order with descriptive calls.
+- Compose minimal API routes hierarchically. `Program.cs` calls one root endpoint-registration extension; the root delegates to capability-group registrars; each capability folder owns its route group and delegates to the resource-group registrations it contains.
 - Do not install third-party packages without explicit user approval.
 
 ## Tests and change control
