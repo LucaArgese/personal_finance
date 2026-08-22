@@ -19,6 +19,8 @@ Infrastructure registration also provides the Cash Flow repository and unit-of-w
 
 Local import storage is registered separately with `AddLocalImportFileStorage(root)`. The configured root must be outside the API web root in deployment. Uploaded bytes are first written to a non-readable temporary name and then atomically renamed to a generated GUID-based `.csv` reference; original filenames remain database metadata only. References containing paths or non-generated names are rejected, and deletion is idempotent. Completed imports and intentionally deleted failed batches trigger cleanup through their application workflows, while queued, processing, and failed imports retain their files.
 
+Infrastructure registration includes built-in CSV strategies for ABN AMRO semicolon exports, Bunq comma-separated exports, and Revolut account-statement exports. Parsing is UTF-8/BOM-aware and quote-aware, normalizes dates, decimal signs, currencies, IDs, counterparties, references, IBANs, optional balances, and Revolut original-currency amounts, and returns row-local errors without constructing domain entities. Structurally unrecognized headers fail the batch with a readable error; malformed and zero-value rows continue into review handling.
+
 ### SQL Server Express migrations
 
 Local development currently targets the named SQL Server Express instance `.\\SQLEXP2022` with Windows authentication. Supply the actual connection string through host configuration when the hosts are implemented; do not commit credentials or machine-specific database names.

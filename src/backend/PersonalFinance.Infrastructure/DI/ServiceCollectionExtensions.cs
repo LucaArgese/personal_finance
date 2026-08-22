@@ -24,6 +24,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IInternalTransferRepository, InternalTransferRepository>();
         services.AddScoped<ICashflowReportReader, CashflowReportReader>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+        services.AddSingleton<IBankStatementParser, AbnAmroCsvStatementParser>();
+        services.AddSingleton<IBankStatementParser, BunqCsvStatementParser>();
+        services.AddSingleton<IBankStatementParser, RevolutCsvStatementParser>();
+        services.AddSingleton<IBankStatementParserResolver, BankStatementParserResolver>();
         return services;
     }
 

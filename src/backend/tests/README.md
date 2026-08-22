@@ -69,6 +69,7 @@ The developer machine currently uses the named instance `SQLEXP2022`. Test infra
 ## Provider CSV fixtures
 
 - Each bank adapter requires sanitized examples derived from real ABN AMRO, Bunq, or Revolut exports before its implementation can be accepted.
+- Fixtures live under `PersonalFinance.Infrastructure.IntegrationTests/Fixtures`. When a bank changes its layout, replace the affected fixture with a fully synthetic equivalent, update only that adapter's explicit mapping, and retain malformed, zero-value, quoting, balance, ID, and foreign-currency coverage.
 - Fixtures cover headers, encoding, delimiter and quoting, dates, decimal formatting, direction, IDs, counterparties, references, IBANs, currencies, foreign amounts, balances, malformed rows, and layout changes known at implementation time.
 - Expected normalized values are asserted field by field. Duplicate and conflict behavior is tested separately through the import workflow.
 

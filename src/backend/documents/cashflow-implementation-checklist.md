@@ -9,9 +9,9 @@ Complete tasks in dependency order unless a task explicitly has no dependency. E
 ## Resume status
 
 - Saved on 2026-08-22 before restarting Codex from the repository parent folder.
-- Latest completed slice: guarded local import-file storage with opaque references, atomic publication, path validation, and idempotent cleanup.
-- Next implementation slice: Section 4.6 bank-specific CSV adapters.
-- Verification at save point: the infrastructure suite has 11 passing tests; full-solution verification follows this checklist update.
+- Latest completed slice: ABN AMRO, Bunq, and Revolut CSV adapters with normalized row errors, provider resolution, balances, foreign amounts, and sanitized fixtures.
+- Next implementation slice: Section 4.7 outbox and Hangfire infrastructure.
+- Verification at save point: the infrastructure suite has 16 passing tests; full-solution verification follows this checklist update.
 - Local `.codex`, `.vs`, and `PersonalFinance.Api/Properties` artifacts are intentionally excluded from commits.
 
 ## Architectural boundaries
@@ -78,7 +78,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Define safe diagnostic output and prohibit raw financial data or credentials in test results.
 - [x] Define a SQL Server-capable CI execution environment and suite order.
 - [ ] Make the API an executable composition root and expose the entry point required by Microsoft's in-process API test host when the first endpoint is implemented.
-- [ ] Obtain and sanitize representative CSV fixtures before accepting each bank adapter.
+- [x] Obtain and sanitize representative CSV fixtures before accepting each bank adapter.
 - [x] Implement the reusable SQL Server Express database lifecycle harness with the exact `PersonalFinance_Test_` safety prefix before the first database integration test.
 - [ ] Implement bounded asynchronous polling helpers before the first Engine or end-to-end workflow test.
 
@@ -355,15 +355,15 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 ### 4.6 Bank-specific CSV adapters
 
-- [ ] Implement a common parser contract that returns normalized parsed rows plus row-specific errors without creating domain entities directly.
-- [ ] Implement the ABN AMRO CSV mapping strategy.
-- [ ] Implement the Bunq CSV mapping strategy.
-- [ ] Implement the Revolut CSV mapping strategy.
-- [ ] Handle each provider's delimiter, quoting, encoding, headers, date format, decimal format, direction/sign convention, transaction ID, counterparty, reference, IBAN, currency, foreign amount, and available statement balances.
-- [ ] Reject an unsupported or structurally unrecognized format with a user-readable batch error.
-- [ ] Preserve the raw CSV row only in parser results that become `NeedsReview` records.
-- [ ] Add fixture-based parser tests for representative exports from each bank, including malformed, zero-value, foreign-currency, duplicate, and partially populated rows.
-- [ ] Keep sanitized fixtures free of real family financial information.
+- [x] Implement a common parser contract that returns normalized parsed rows plus row-specific errors without creating domain entities directly.
+- [x] Implement the ABN AMRO CSV mapping strategy.
+- [x] Implement the Bunq CSV mapping strategy.
+- [x] Implement the Revolut CSV mapping strategy.
+- [x] Handle each provider's delimiter, quoting, encoding, headers, date format, decimal format, direction/sign convention, transaction ID, counterparty, reference, IBAN, currency, foreign amount, and available statement balances.
+- [x] Reject an unsupported or structurally unrecognized format with a user-readable batch error.
+- [x] Preserve the raw CSV row only in parser results that become `NeedsReview` records.
+- [x] Add fixture-based parser tests for representative exports from each bank, including malformed, zero-value, foreign-currency, duplicate, and partially populated rows.
+- [x] Keep sanitized fixtures free of real family financial information.
 
 ### 4.7 Outbox and Hangfire infrastructure
 
@@ -498,7 +498,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [ ] Document how to create, migrate, back up, and restore the SQL Server Express database.
 - [ ] Document how failed import files are located, retried, and intentionally deleted through supported application behavior.
 - [ ] Document that authentication and authorization are absent in V1 and that deployment must remain on a trusted internal network.
-- [ ] Document how sanitized bank fixtures are maintained when provider CSV layouts change.
+- [x] Document how sanitized bank fixtures are maintained when provider CSV layouts change.
 - [ ] Ensure comments and XML documentation describe non-obvious assumptions and remain accurate.
 
 ## 9. Final V1 verification gate
