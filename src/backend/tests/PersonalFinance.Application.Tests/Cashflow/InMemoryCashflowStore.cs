@@ -91,8 +91,8 @@ internal sealed class InMemoryCashflowStore :
         return Task.FromResult(new PagedResult<Transaction>(items, filter.Page, filter.PageSize, query.Count()));
     }
 
-    public Task<bool> BankTransactionIdExistsAsync(Guid accountId, string bankTransactionId, CancellationToken cancellationToken) =>
-        Task.FromResult(Transactions.Any(item => item.AccountId == accountId && item.BankTransactionId == bankTransactionId));
+    public Task<Transaction?> FindByBankTransactionIdAsync(Guid accountId, string bankTransactionId, CancellationToken cancellationToken) =>
+        Task.FromResult(Transactions.FirstOrDefault(item => item.AccountId == accountId && item.BankTransactionId == bankTransactionId));
 
     public Task<bool> FingerprintExistsAsync(Guid accountId, string fingerprint, int version, CancellationToken cancellationToken) =>
         Task.FromResult(Transactions.Any(item => item.AccountId == accountId && item.DuplicateFingerprint == fingerprint && item.FingerprintVersion == version));

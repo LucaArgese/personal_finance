@@ -262,7 +262,7 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Verify a CSV-provided IBAN against the selected account when available.
 - [x] Derive the statement period from the earliest and latest parsed effective dates.
 - [x] Process valid rows even when other rows fail.
-- [ ] Turn incomplete, zero-value, invalid, and conflicting rows into `NeedsReview` transactions with parsed values, source row number, errors, and raw CSV row.
+- [x] Turn incomplete, zero-value, invalid, and conflicting rows into `NeedsReview` transactions with parsed values, source row number, errors, and raw CSV row.
 - [x] Remove the raw row when a review transaction is later promoted to valid.
 - [x] Create balance checkpoints when opening and closing balances are available.
 - [x] Mark reconciliation unavailable when required balances are absent.
@@ -281,8 +281,8 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Define a versioned deterministic fingerprint for rows without a stable bank ID.
 - [x] Include account, effective date, charged amount, charged currency, normalized counterparty, and normalized reference in the initial fingerprint as required by the PRD.
 - [x] Skip exact duplicates and count them in the batch.
-- [ ] Define and document what constitutes a materially conflicting record.
-- [ ] Persist conflicts as `NeedsReview` rather than silently overwriting or merging them.
+- [x] Define and document what constitutes a materially conflicting record.
+- [x] Persist conflicts as `NeedsReview` rather than silently overwriting or merging them.
 - [ ] Enforce duplicate safety with database uniqueness constraints in addition to application checks.
 - [x] Support overlapping statement periods without duplicating canonical transactions.
 - [ ] Add tests for stable IDs, fingerprints, normalization, overlap, exact duplicates, conflicts, and concurrent imports.

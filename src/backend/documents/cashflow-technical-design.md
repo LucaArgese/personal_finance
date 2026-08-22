@@ -24,6 +24,7 @@ This record captures implementation decisions derived from the [Cash Flow PRD](c
 
 - IBANs are normalized by removing whitespace and converting letters to uppercase. V1 validates the ISO length range and MOD-97 checksum.
 - Bank transaction IDs are trimmed and compared ordinally after provider-specific normalization.
+- A row materially conflicts when its normalized bank transaction ID already exists for the account but its versioned financial fingerprint differs. The existing canonical transaction remains unchanged; the incoming row is retained as `NeedsReview` with its raw source and a conflict error. Matching fingerprints are exact duplicates and are skipped.
 - Counterparties and bank references are trimmed, internal whitespace is collapsed, and text is converted to uppercase invariant for matching only. Display values retain user/provider casing.
 - Duplicate fingerprints use SHA-256 over a length-prefixed canonical sequence containing the fingerprint version, account ID, effective date, charged amount, currency, normalized counterparty, and normalized bank reference.
 - Fingerprint version `1` is stored with every fingerprint so future normalization changes do not silently reinterpret historical identities.

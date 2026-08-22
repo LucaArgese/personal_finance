@@ -86,7 +86,9 @@ public sealed class ProcessImportServiceTests
         var existing = Transaction.Import(
             Guid.NewGuid(), Guid.NewGuid(), 1,
             existingDetails,
-            Currency.Eur, "BANK-1", new string('A', 64), 1, null);
+            Currency.Eur, "BANK-1",
+            DuplicateFingerprint.Create(store.Accounts[0].Id, existingDetails.EffectiveDate!.Value, existingDetails.ChargedAmount!.Value, Currency.Eur, null, null),
+            DuplicateFingerprint.CurrentVersion, null);
         store.Transactions.Add(existing);
         store.Statement = new ParsedStatement(null, [row(1, 10, TransactionDirection.Outgoing, bankTransactionId: " BANK-1 ")], null, null, null);
         var service = createService(store);
@@ -96,6 +98,30 @@ public sealed class ProcessImportServiceTests
         Assert.HasCount(1, store.Transactions);
         Assert.AreEqual(1, store.Batches[0].DuplicateRows);
         Assert.AreEqual(0, store.Batches[0].ValidRows);
+    }
+
+    [TestMethod]
+    public async Task StableBankIdWithDifferentFinancialDataCreatesReviewConflict()
+    {
+        // Scenario: a bank ID already identifies a different amount; the incoming row is retained for review and counted as a conflict without overwriting the canonical record.
+        var store = createStore();
+        var existingDetails = row(1, 10, TransactionDirection.Outgoing).Details with { AccountId = store.Accounts[0].Id };
+        store.Transactions.Add(Transaction.Import(
+            Guid.NewGuid(), Guid.NewGuid(), 1, existingDetails, Currency.Eur, "BANK-1",
+            DuplicateFingerprint.Create(store.Accounts[0].Id, existingDetails.EffectiveDate!.Value, existingDetails.ChargedAmount!.Value, Currency.Eur, null, null),
+            DuplicateFingerprint.CurrentVersion, null));
+        store.Statement = new ParsedStatement(null, [row(1, 20, TransactionDirection.Outgoing, bankTransactionId: "BANK-1")], null, null, null);
+        var service = createService(store);
+
+        await service.ProcessAsync(store.Batches[0].Id, CancellationToken.None);
+
+        Assert.HasCount(2, store.Transactions);
+        var conflict = store.Transactions[1];
+        Assert.AreEqual(TransactionStatus.NeedsReview, conflict.Status);
+        Assert.AreEqual("row-1", conflict.RawCsvRow);
+        Assert.AreEqual(1, store.Batches[0].ConflictRows);
+        Assert.AreEqual(0, store.Batches[0].DuplicateRows);
+        StringAssert.Contains(conflict.ValidationErrors.Single(), "materially different");
     }
 
     [TestMethod]
@@ -185,8 +211,8 @@ public sealed class ProcessImportServiceTests
         public Task AddAsync(Transaction transaction, CancellationToken cancellationToken) { Transactions.Add(transaction); return Task.CompletedTask; }
         Task<Transaction?> ITransactionRepository.GetAsync(Guid id, CancellationToken cancellationToken) => Task.FromResult(Transactions.SingleOrDefault(item => item.Id == id));
         public Task<PagedResult<Transaction>> ListAsync(TransactionFilter filter, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<bool> BankTransactionIdExistsAsync(Guid accountId, string bankTransactionId, CancellationToken cancellationToken) =>
-            Task.FromResult(Transactions.Any(item => item.AccountId == accountId && item.BankTransactionId == bankTransactionId));
+        public Task<Transaction?> FindByBankTransactionIdAsync(Guid accountId, string bankTransactionId, CancellationToken cancellationToken) =>
+            Task.FromResult(Transactions.FirstOrDefault(item => item.AccountId == accountId && item.BankTransactionId == bankTransactionId));
         public Task<bool> FingerprintExistsAsync(Guid accountId, string fingerprint, int version, CancellationToken cancellationToken) =>
             Task.FromResult(Transactions.Any(item => item.AccountId == accountId && item.DuplicateFingerprint == fingerprint && item.FingerprintVersion == version));
         public Task<IReadOnlyList<Transaction>> FindTransferCandidatesAsync(Transaction transaction, CancellationToken cancellationToken) =>

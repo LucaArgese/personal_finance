@@ -71,37 +71,47 @@ public sealed class ProcessImportService(
 
         var added = new List<Transaction>();
         var duplicates = 0;
+        var conflicts = 0;
         foreach (var row in statement.Rows)
         {
             var details = row.Details with { AccountId = account.Id };
             var fingerprint = createFingerprint(batch.Id, row, details);
             var bankTransactionId = normalizeOptional(row.BankTransactionId);
-            var duplicate = bankTransactionId is not null
-                ? await transactions.BankTransactionIdExistsAsync(account.Id, bankTransactionId, cancellationToken)
-                : await transactions.FingerprintExistsAsync(account.Id, fingerprint, DuplicateFingerprint.CurrentVersion, cancellationToken);
-            if (duplicate)
+            if (await transactions.FingerprintExistsAsync(account.Id, fingerprint, DuplicateFingerprint.CurrentVersion, cancellationToken))
             {
                 duplicates++;
                 continue;
             }
 
+            var existingStableIdentity = bankTransactionId is null
+                ? null
+                : await transactions.FindByBankTransactionIdAsync(account.Id, bankTransactionId, cancellationToken);
+            var isConflict = existingStableIdentity is not null;
+            var sourceErrors = isConflict
+                ? row.Errors.Concat(["The bank transaction ID already exists with materially different financial data."]).ToArray()
+                : row.Errors;
+
             var transaction = Transaction.Import(
                 identifiers.NewId(), batch.Id, row.RowNumber, details, account.BalanceCurrency,
-                bankTransactionId, fingerprint, DuplicateFingerprint.CurrentVersion, row.RawCsvRow, row.Errors);
+                bankTransactionId, fingerprint, DuplicateFingerprint.CurrentVersion, row.RawCsvRow, sourceErrors);
             await transactions.AddAsync(transaction, cancellationToken);
             added.Add(transaction);
+            if (isConflict)
+            {
+                conflicts++;
+            }
         }
 
         var effectiveDates = statement.Rows.Select(row => row.Details.EffectiveDate).OfType<DateOnly>().ToArray();
         var reconciliation = await addCheckpointsAndReconcile(batch, account, statement, added, cancellationToken);
         var valid = added.Count(item => item.Status == TransactionStatus.Valid);
-        var review = added.Count - valid;
+        var review = added.Count - valid - conflicts;
         var outcome = reconciliation == ReconciliationStatus.Mismatch
             ? "Imported with a balance reconciliation warning."
-            : review > 0 ? "Imported with review items." : "Imported successfully.";
+            : review + conflicts > 0 ? "Imported with review items." : "Imported successfully.";
 
         batch.Complete(
-            clock.UtcNow, statement.Rows.Count, valid, review, duplicates, 0,
+            clock.UtcNow, statement.Rows.Count, valid, review, duplicates, conflicts,
             effectiveDates.Length == 0 ? null : effectiveDates.Min(),
             effectiveDates.Length == 0 ? null : effectiveDates.Max(),
             reconciliation, outcome);
