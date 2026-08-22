@@ -19,4 +19,4 @@ src/
 └── frontend/   User-facing application
 ```
 
-The [`backend`](src/backend/README.md) README defines the backend architecture and technical direction. Its initial .NET 10 solution and empty project structure are now scaffolded. Product requirements for the first backend capability are defined in the [Cash Flow PRD](src/backend/documents/cashflow-prd.md). The `frontend` folder will contain its own README when its architecture and development workflow are established.
+The [`backend`](src/backend/README.md) README defines the backend architecture and technical direction. Its .NET 10 modular monolith now includes the Cash Flow domain and application workflows, SQL Server persistence, guarded local import storage, three bank CSV adapters, and an independently runnable Hangfire import Engine. Product requirements for the first backend capability are defined in the [Cash Flow PRD](src/backend/documents/cashflow-prd.md). The `frontend` folder will contain its own README when its architecture and development workflow are established.

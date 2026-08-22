@@ -28,7 +28,7 @@ src/backend/
 ```
 
 - `Api`: endpoints/controllers, HTTP contracts, authentication/authorization boundaries, middleware, validation at the transport boundary, and DI composition. No business rules, persistence logic, or Hangfire server.
-- `Engine`: Hangfire server, queue/schedule configuration, and thin job adapters. Jobs load durable state by stable ID and invoke application use cases; they do not implement business rules.
+- `Engine`: independently runnable .NET generic host using Microsoft.Extensions.Hosting, Hangfire server, queue/schedule configuration, and thin job adapters. Jobs load durable state by stable ID and invoke application use cases; they do not implement business rules.
 - `Domain`: entities, value objects, invariants, domain services, and financial calculations. No host, persistence, serialization, network, Hangfire, or EF Core dependencies.
 - `Application`: use cases, commands/queries where useful, workflow orchestration, and infrastructure contracts/ports. May depend only on `Domain`; no concrete infrastructure or host dependencies.
 - `Infrastructure`: implements application/domain ports for EF Core persistence, migrations, Hangfire submission, file storage, and external-provider integration. Provider-specific parsing/mapping stays here; normalized validation and meaning stay in application/domain code.

@@ -21,6 +21,10 @@ Local import storage is registered separately with `AddLocalImportFileStorage(ro
 
 Infrastructure registration includes built-in CSV strategies for ABN AMRO semicolon exports, Bunq comma-separated exports, and Revolut account-statement exports. Parsing is UTF-8/BOM-aware and quote-aware, normalizes dates, decimal signs, currencies, IDs, counterparties, references, IBANs, optional balances, and Revolut original-currency amounts, and returns row-local errors without constructing domain entities. Structurally unrecognized headers fail the batch with a readable error; malformed and zero-value rows continue into review handling.
 
+`PersonalFinance.Engine` is an independently runnable generic host. It requires `ConnectionStrings:PersonalFinance` and `Imports:StorageRoot`, configures Hangfire SQL Server tables in the `jobs` schema, and runs only the `imports` queue. A minutely Engine-owned recurring job claims up to 50 pending outbox rows; five-minute claim expiry recovers crashed dispatchers. Submission passes only the batch GUID. Import jobs have two automatic retries after the initial execution, and each retry re-queues the durable failed batch before invoking `ProcessImportService` again.
+
+For local development, supply configuration through environment variables or user secrets rather than committed settings, for example `ConnectionStrings__PersonalFinance` and `Imports__StorageRoot`. Apply business migrations explicitly before starting the worker; Hangfire manages its own `jobs` schema.
+
 ### SQL Server Express migrations
 
 Local development currently targets the named SQL Server Express instance `.\\SQLEXP2022` with Windows authentication. Supply the actual connection string through host configuration when the hosts are implemented; do not commit credentials or machine-specific database names.

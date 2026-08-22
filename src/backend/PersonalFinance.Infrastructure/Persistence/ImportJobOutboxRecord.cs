@@ -8,4 +8,7 @@ public sealed class ImportJobOutboxRecord
     public DateTimeOffset? DispatchedAtUtc { get; set; }
     public int DispatchAttempts { get; set; }
     public string? LastError { get; set; }
+    public Guid? ClaimToken { get; set; }
+    public DateTimeOffset? ClaimedAtUtc { get; set; }
+    public string? BackgroundJobId { get; set; }
 }

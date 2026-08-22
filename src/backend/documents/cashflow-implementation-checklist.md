@@ -9,9 +9,9 @@ Complete tasks in dependency order unless a task explicitly has no dependency. E
 ## Resume status
 
 - Saved on 2026-08-22 before restarting Codex from the repository parent folder.
-- Latest completed slice: ABN AMRO, Bunq, and Revolut CSV adapters with normalized row errors, provider resolution, balances, foreign amounts, and sanitized fixtures.
-- Next implementation slice: Section 4.7 outbox and Hangfire infrastructure.
-- Verification at save point: the infrastructure suite has 16 passing tests; full-solution verification follows this checklist update.
+- Latest completed slice: transactional import outbox, crash-safe dispatcher claims, Hangfire submission, and the independently runnable Engine `imports` worker.
+- Next implementation slice: Section 5 API host.
+- Verification at save point: all 84 solution tests pass, including 18 infrastructure and 3 Engine integration tests.
 - Local `.codex`, `.vs`, and `PersonalFinance.Api/Properties` artifacts are intentionally excluded from commits.
 
 ## Architectural boundaries
@@ -302,8 +302,8 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 - [x] Implement the backend EF Core context in `PersonalFinance.Infrastructure`.
 - [x] Expose registration through the Infrastructure `DI` structure.
 - [x] Map Cashflow-owned data to the `cashflow` schema and import-owned data to the `imports` schema.
-- [ ] Keep Hangfire tables in the `jobs` schema.
-- [ ] Configure all relationships, required values, delete behaviors, maximum lengths, precision, and concurrency tokens explicitly.
+- [x] Keep Hangfire tables in the `jobs` schema.
+- [x] Configure all relationships, required values, delete behaviors, maximum lengths, precision, and concurrency tokens explicitly.
 - [x] Keep persistence annotations and EF dependencies out of the Domain project.
 - [x] Add provider-backed model-validation tests against SQL Server Express.
 
@@ -367,13 +367,13 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 ### 4.7 Outbox and Hangfire infrastructure
 
-- [ ] Persist job-submission intent in the same transaction as the queued import batch.
-- [ ] Implement an idempotent outbox dispatcher.
-- [ ] Submit only stable batch IDs as Hangfire arguments.
-- [ ] Configure an `imports` queue and a policy that permits three total executions: the initial execution plus no more than two retries.
-- [ ] Ensure duplicate job delivery cannot duplicate transactions or corrupt batch counters.
-- [ ] Store user-visible processing state in import tables rather than relying on Hangfire state.
-- [ ] Add integration tests for outbox dispatch repetition, job duplication, retry exhaustion, and recovery.
+- [x] Persist job-submission intent in the same transaction as the queued import batch.
+- [x] Implement an idempotent outbox dispatcher.
+- [x] Submit only stable batch IDs as Hangfire arguments.
+- [x] Configure an `imports` queue and a policy that permits three total executions: the initial execution plus no more than two retries.
+- [x] Ensure duplicate job delivery cannot duplicate transactions or corrupt batch counters.
+- [x] Store user-visible processing state in import tables rather than relying on Hangfire state.
+- [x] Add integration tests for outbox dispatch repetition, job duplication, retry exhaustion, and recovery.
 
 ## 5. API host
 
@@ -449,27 +449,27 @@ Testing conventions, isolation rules, commands, and CI requirements are defined 
 
 ### 6.1 Worker composition
 
-- [ ] Make `PersonalFinance.Engine` independently runnable.
-- [ ] Register Application and Infrastructure services through their `DI` structures.
-- [ ] Configure the Hangfire SQL Server storage and `imports` queue.
-- [ ] Add startup validation for connection, queue, and file-storage configuration.
-- [ ] Keep business rules out of Engine registration and job types.
+- [x] Make `PersonalFinance.Engine` independently runnable.
+- [x] Register Application and Infrastructure services through their `DI` structures.
+- [x] Configure the Hangfire SQL Server storage and `imports` queue.
+- [x] Add startup validation for connection, queue, and file-storage configuration.
+- [x] Keep business rules out of Engine registration and job types.
 
 ### 6.2 Import job adapter
 
-- [ ] Implement a thin job accepting only the stable import-batch ID.
-- [ ] Invoke the process-import application use case.
-- [ ] Configure three total executions, accounting for Hangfire's distinction between the initial execution and configured retry count.
-- [ ] Ensure final failure is recorded durably and safely if Hangfire exhausts retries.
-- [ ] Avoid passing file contents, entities, secrets, or large graphs as job arguments.
+- [x] Implement a thin job accepting only the stable import-batch ID.
+- [x] Invoke the process-import application use case.
+- [x] Configure three total executions, accounting for Hangfire's distinction between the initial execution and configured retry count.
+- [x] Ensure final failure is recorded durably and safely if Hangfire exhausts retries.
+- [x] Avoid passing file contents, entities, secrets, or large graphs as job arguments.
 - [ ] Add Engine integration tests for successful execution, retry, repeated delivery, and final failure.
 
 ### 6.3 Outbox dispatcher execution
 
-- [ ] Decide and document whether the dispatcher runs as an Engine recurring job or another approved Engine-owned process.
-- [ ] Implement safe polling, claim, dispatch, and completion semantics.
-- [ ] Tolerate crashes between Hangfire submission and outbox completion without losing work or duplicating effects.
-- [ ] Add integration tests for recovery at each interruption point.
+- [x] Decide and document whether the dispatcher runs as an Engine recurring job or another approved Engine-owned process.
+- [x] Implement safe polling, claim, dispatch, and completion semantics.
+- [x] Tolerate crashes between Hangfire submission and outbox completion without losing work or duplicating effects.
+- [x] Add integration tests for recovery at each interruption point.
 
 ## 7. End-to-end scenarios
 

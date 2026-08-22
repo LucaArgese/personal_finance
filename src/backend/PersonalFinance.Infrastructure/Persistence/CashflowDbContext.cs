@@ -146,6 +146,8 @@ public sealed class CashflowDbContext(DbContextOptions<CashflowDbContext> option
         batch.Property(item => item.ReconciliationStatus).HasConversion<string>().HasMaxLength(20).IsRequired();
         batch.Property(item => item.Outcome).HasMaxLength(1000);
         batch.Ignore(item => item.Attempts);
+        batch.HasMany<ImportAttempt>("attempts").WithOne().HasForeignKey(item => item.ImportBatchId).OnDelete(DeleteBehavior.Cascade);
+        batch.Navigation("attempts").UsePropertyAccessMode(PropertyAccessMode.Field);
         batch.HasOne<BankAccount>().WithMany().HasForeignKey(item => item.AccountId).OnDelete(DeleteBehavior.Restrict);
         batch.Property<byte[]>("Version").IsRowVersion();
 
@@ -153,7 +155,6 @@ public sealed class CashflowDbContext(DbContextOptions<CashflowDbContext> option
         attempt.ToTable("ImportAttempts", "imports");
         attempt.HasKey(item => item.Id);
         attempt.Property(item => item.ErrorSummary).HasMaxLength(500);
-        attempt.HasOne<ImportBatch>().WithMany().HasForeignKey(item => item.ImportBatchId).OnDelete(DeleteBehavior.Cascade);
         attempt.HasIndex(item => new { item.ImportBatchId, item.AttemptNumber }).IsUnique();
 
         var checkpoint = modelBuilder.Entity<BalanceCheckpoint>();
@@ -170,7 +171,9 @@ public sealed class CashflowDbContext(DbContextOptions<CashflowDbContext> option
         outbox.HasKey(item => item.Id);
         outbox.HasIndex(item => item.ImportBatchId).IsUnique();
         outbox.HasIndex(item => new { item.DispatchedAtUtc, item.CreatedAtUtc });
+        outbox.HasIndex(item => new { item.DispatchedAtUtc, item.ClaimedAtUtc, item.CreatedAtUtc });
         outbox.Property(item => item.LastError).HasMaxLength(500);
+        outbox.Property(item => item.BackgroundJobId).HasMaxLength(100);
         outbox.HasOne<ImportBatch>().WithMany().HasForeignKey(item => item.ImportBatchId).OnDelete(DeleteBehavior.Cascade);
         outbox.Property<byte[]>("Version").IsRowVersion();
     }

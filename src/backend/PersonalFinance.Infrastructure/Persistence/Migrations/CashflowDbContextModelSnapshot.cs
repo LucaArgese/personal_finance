@@ -727,6 +727,16 @@ namespace PersonalFinance.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAtUtc")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("BackgroundJobId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset?>("ClaimedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("ClaimToken")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("DispatchAttempts")
                         .HasColumnType("int");
 
@@ -751,6 +761,8 @@ namespace PersonalFinance.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.HasIndex("DispatchedAtUtc", "CreatedAtUtc");
+
+                    b.HasIndex("DispatchedAtUtc", "ClaimedAtUtc", "CreatedAtUtc");
 
                     b.ToTable("ImportJobOutbox", "imports");
                 });

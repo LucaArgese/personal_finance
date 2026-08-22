@@ -4,6 +4,7 @@ using PersonalFinance.Application.Abstractions;
 using PersonalFinance.Application.Cashflow.Ports;
 using PersonalFinance.Application.Imports.Ports;
 using PersonalFinance.Infrastructure.Imports;
+using PersonalFinance.Infrastructure;
 using PersonalFinance.Infrastructure.Persistence;
 
 namespace PersonalFinance.Infrastructure.DI;
@@ -15,6 +16,8 @@ public static class ServiceCollectionExtensions
         ArgumentNullException.ThrowIfNull(services);
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
         services.AddDbContext<CashflowDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddSingleton<IClock, SystemClock>();
+        services.AddSingleton<IIdentifierGenerator, GuidIdentifierGenerator>();
         services.AddScoped<BankAccountRepository>();
         services.AddScoped<IBankAccountRepository>(provider => provider.GetRequiredService<BankAccountRepository>());
         services.AddScoped<IFamilyMemberRepository, FamilyMemberRepository>();
@@ -24,6 +27,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IInternalTransferRepository, InternalTransferRepository>();
         services.AddScoped<ICashflowReportReader, CashflowReportReader>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+        services.AddScoped<IImportBatchRepository, ImportBatchRepository>();
+        services.AddScoped<IImportJobOutbox, ImportJobOutbox>();
+        services.AddScoped<IImportOutboxDispatcher, ImportOutboxDispatcher>();
         services.AddSingleton<IBankStatementParser, AbnAmroCsvStatementParser>();
         services.AddSingleton<IBankStatementParser, BunqCsvStatementParser>();
         services.AddSingleton<IBankStatementParser, RevolutCsvStatementParser>();
