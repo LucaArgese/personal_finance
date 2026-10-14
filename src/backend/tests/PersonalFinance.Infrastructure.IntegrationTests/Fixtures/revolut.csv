@@ -1,3 +1,0 @@
-Type,Product,Completed Date,Description,Amount,Currency,State,Balance,Transaction ID,IBAN,Original Amount,Original Currency
-CARD_PAYMENT,Current,2026-08-01 12:30:00,Example USD merchant,-9.20,EUR,COMPLETED,990.80,REV-001,NL91ABNA0417164300,-10.00,USD
-TRANSFER,Current,2026-08-02 09:00:00,Example transfer,100.00,EUR,COMPLETED,1090.80,REV-002,NL91ABNA0417164300,,

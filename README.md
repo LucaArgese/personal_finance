@@ -1,22 +1,9 @@
-# Personal Finance
+﻿# Personal Finance
 
-Personal Finance is a shared household finance application for keeping our family's finances organized and understandable in one place.
+A shared household finance application, starting fresh.
 
-The project is intended to provide a clear overview of our financial situation and help us make informed decisions together. It is currently in its initial development stage.
+Planned areas include cash flow, investments, and mortgage management. No application code or test suite is currently present on `main`.
 
-## Planned areas
+The previous implementation, documentation, tests, and work in progress are preserved on the [archive/main-2026-10-14 branch](https://github.com/LucaArgese/personal_finance/tree/archive/main-2026-10-14).
 
-- Cash flow, including income, expenses, transfers, and account balances
-- Investments and portfolio insights
-- Mortgage information and progress
-- Additional household financial information as our needs evolve
-
-## Project structure
-
-```text
-src/
-├── backend/    Backend services and business logic
-└── frontend/   User-facing application
-```
-
-The [`backend`](src/backend/README.md) README defines the backend architecture and technical direction. Its .NET 10 modular monolith now includes the Cash Flow domain and application workflows, SQL Server persistence, guarded local import storage, three bank CSV adapters, an executable HTTP API, and an independently runnable Hangfire import Engine. Product requirements for the first backend capability are defined in the [Cash Flow PRD](src/backend/documents/cashflow-prd.md). The `frontend` folder will contain its own README when its architecture and development workflow are established.
+Repository conventions are defined in [AGENTS.md](AGENTS.md). Future backend services belong in `src/backend`, and the user-facing application belongs in `src/frontend`.

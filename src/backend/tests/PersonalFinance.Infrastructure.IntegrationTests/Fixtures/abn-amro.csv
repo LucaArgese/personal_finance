@@ -1,3 +1,0 @@
-accountNumber;currency;transactionDate;balanceBefore;balanceAfter;amount;description;counterpartyAccount;counterpartyName;transactionId
-NL91ABNA0417164300;EUR;20260801;1000,00;974,50;-25,50;Grocery purchase;NL02ABNA0123456789;Example Market;ABN-001
-NL91ABNA0417164300;EUR;20260802;974,50;1074,50;100,00;Salary;;Example Employer;ABN-002
