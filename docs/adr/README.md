@@ -1,0 +1,18 @@
+# Architecture decision records
+
+- [ADR-001 — Rust stable](ADR-001.md)
+- [ADR-002 — Web runtime](ADR-002.md)
+- [ADR-003 — Server rendering](ADR-003.md)
+- [ADR-004 — Browser interactivity](ADR-004.md)
+- [ADR-005 — Primary storage](ADR-005.md)
+- [ADR-006 — Database access](ADR-006.md)
+- [ADR-007 — Modular monolith](ADR-007.md)
+- [ADR-008 — Local hosting](ADR-008.md)
+- [ADR-009 — Immutable ingestion](ADR-009.md)
+- [ADR-010 — Financial model](ADR-010.md)
+- [ADR-011 — Repeatable processing](ADR-011.md)
+- [ADR-012 — Background jobs](ADR-012.md)
+- [ADR-013 — Private LAN security](ADR-013.md)
+- [ADR-014 — Production privacy](ADR-014.md)
+- [ADR-015 — Release lifecycle](ADR-015.md)
+- [ADR-016 — Autonomous engineering](ADR-016.md)

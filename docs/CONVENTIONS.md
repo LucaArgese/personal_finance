@@ -1,0 +1,4 @@
+# Engineering conventions
+Rust edition 2024 stable pinned, rustfmt, Clippy strict, typed domain IDs, explicit Result errors, no panics on external input. Use module-local unit tests and dedicated integration tests. Avoid generic abstractions until justified; prefer direct SQLx parameterized SQL and migrations, atomic writes; SQL identifiers snake_case. Commit Cargo.lock, pin dependency/tool versions after compatibility check.
+Askama layouts/components/fragments; native semantic HTML, accessible keyboard interactions, ES modules with small page-specific code, Fetch and SSE, no framework or CDN. Tailwind build-time only, local ECharts.
+Use short-lived branches, small issue-scoped PR, squash; docs/ADR change review separately. Do not add future modules early. Use public-safe synthetic examples only.
