@@ -143,8 +143,8 @@ Dependencies: M0-13
 
 Acceptance criteria:
 - [ ] Verify Linux setup without containers
-- [ ] document trusted workflow dispatch and permissions, pause, independent review, budget controls
-- [ ] no paid credentials or enabled autonomous loop without approval
+- [ ] Verify subscription-only Codex Cloud access and independent review. Document permissions, pause/resume and manual handoff if unattended continuation is unavailable.
+- [ ] Use only the included ChatGPT Plus allowance for Codex tasks and independent reviews. No OpenAI API calls, API keys, purchased credits or paid fallback. If allowance is exhausted or included access cannot be verified, pause and report the blocker. Keep execution disabled until separately authorized.
 - [ ] Applicable invariant and automated tests pass; no out-of-scope work.
 
 ## M0-15 — WSL2 installation and systemd
