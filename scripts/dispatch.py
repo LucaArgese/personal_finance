@@ -63,9 +63,36 @@ def select(issues, milestone, blockers):
     return "Idle"
 
 
+def connector_pages(snapshot, path):
+    """Read exact GitHub REST pages supplied by the orchestration connector."""
+    rows = []
+    separator = "&" if "?" in path else "?"
+    for page in range(1, len(snapshot) + 2):
+        url = (f"https://api.github.com/repos/{REPO}/{path}"
+               f"{separator}per_page=100&page={page}")
+        batch = snapshot.get(url)
+        if not isinstance(batch, list) or len(batch) > 100:
+            raise ValueError(f"Missing or invalid connector page: {url}")
+        rows.extend(batch)
+        if len(batch) < 100:
+            return rows
+    raise ValueError("Incomplete pagination")
+
+
 if __name__ == "__main__":
+    import argparse
     import sys
 
-    milestone, = sys.argv[1:]
-    print(select(pages("issues?state=all"), milestone,
-                 lambda n: pages(f"issues/{n}/dependencies/blocked_by")))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("milestone")
+    parser.add_argument("--connector", action="store_true",
+                        help="Read a fresh JSON map of REST page URLs to arrays from stdin")
+    args = parser.parse_args()
+    read = pages
+    if args.connector:
+        snapshot = json.load(sys.stdin)
+        if not isinstance(snapshot, dict):
+            parser.error("Expected a connector page map")
+        read = lambda path: connector_pages(snapshot, path)
+    print(select(read("issues?state=all"), args.milestone,
+                 lambda n: read(f"issues/{n}/dependencies/blocked_by")))
