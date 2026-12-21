@@ -29,4 +29,4 @@ cargo build --release --locked
 - [Agent instructions](AGENTS.md)
 - [Backlog](docs/BACKLOG.md)
 
-Never upload real financial data or credentials. Public repository; license selection pending.
+Never upload real financial data or credentials. This project uses the [MIT License](LICENSE).
