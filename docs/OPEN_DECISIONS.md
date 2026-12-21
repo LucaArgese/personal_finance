@@ -1,5 +1,4 @@
 # Open decisions and activation checklist
-- License: MIT proposed, not selected; do not create license until approved.
 - Exact stable Rust/PostgreSQL and library versions, Apalis compatibility/retry semantics and SQLx precision mapping verify M0.
 - UI language English, multi-currency/EUR, individual/joint reporting and historical coverage are working defaults; confirm where needed; FX provider/rate date/rounding and UI theme pending. Missing conversion must not be estimated.
 - Actual ABN AMRO/bunq/Revolut export formats and synthetic representative fixtures needed; avoid real statement uploads. Provider priority follows fixture availability.

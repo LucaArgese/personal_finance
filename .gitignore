@@ -137,3 +137,5 @@ _NCrunch*
 
 #Codex
 /.codex
+# Cargo build outputs
+/target/
